@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, Play, RotateCcw } from 'lucide-react';
-import { playCelebration, playGentleNudge, playNatureSound, playTapPop, speak } from '../../utils/sound';
+import { playCelebration, playGentleNudge, playNatureSound, playTapPop, speakBilingual } from '../../utils/sound';
 
 interface Props {
   variant: string;
@@ -14,13 +14,14 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
   const [lampOn, setLampOn] = useState(false);
   const [seedGrow, setSeedGrow] = useState(0);
 
-  // === AGE 3: SINK OR FLOAT ===
+  // === AGE 3: LIVE SPLASH BUOYANCY TANK ===
   const FLOAT_ITEMS = [
-    { name: 'Oak Leaf', emoji: '🍃', floats: true, why: 'Light and spread out—water easily holds it up!' },
-    { name: 'River Pebble', emoji: '🪨', floats: false, why: 'Dense and heavy for its tiny size—down to the bottom!' },
-    { name: 'Wooden Boat', emoji: '⛵', floats: true, why: 'Wood holds tiny air pockets that keep it afloat!' },
-    { name: 'Metal Spoon', emoji: '🥄', floats: false, why: 'Solid metal is denser than water, so it sinks!' },
-    { name: 'Crisp Apple', emoji: '🍎', floats: true, why: 'Surprise! Apples are ~25% air inside, so they bob on top!' },
+    { name: 'Oak Leaf', emoji: '🍃', floats: true, density: 0.4, why: 'Light and spread out—water easily holds it up!' },
+    { name: 'River Pebble', emoji: '🪨', floats: false, density: 2.3, why: 'Dense and heavy for its tiny size—down to the bottom!' },
+    { name: 'Wooden Boat', emoji: '⛵', floats: true, density: 0.55, why: 'Wood holds tiny air pockets that keep it afloat!' },
+    { name: 'Metal Spoon', emoji: '🥄', floats: false, density: 2.6, why: 'Solid metal is denser than water, so it sinks!' },
+    { name: 'Crisp Apple', emoji: '🍎', floats: true, density: 0.78, why: 'Surprise! Apples are ~25% air inside, so they bob on top!' },
+    { name: 'Pinecone', emoji: '🌲', floats: true, density: 0.5, why: 'Air trapped between wooden scales keeps it floating!' },
   ];
   const [sfIdx, setSfIdx] = useState(0);
   const [sfTested, setSfTested] = useState<'none' | 'float' | 'sink'>('none');
@@ -32,11 +33,12 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
   const [hasSoil, setHasSoil] = useState(true);
   const [sproutTested, setSproutTested] = useState(0);
 
-  // === AGE 5: RAMP & FRICTION ===
+  // === AGE 5: REAL 60FPS HTML5 CANVAS RAMP & FRICTION PHYSICS ===
+  const rampCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const animRef = useRef<number | null>(null);
   const [slope, setSlope] = useState<'low' | 'high'>('low');
   const [surface, setSurface] = useState<'ice' | 'wood' | 'grass'>('wood');
-  const [ballPos, setBallPos] = useState(0);
-  const [rampMsg, setRampMsg] = useState('Choose ramp height and surface, then tap Roll Ball!');
+  const [rampMsg, setRampMsg] = useState('Choose slope & surface, then tap Roll Ball to watch real friction physics!');
 
   // === AGES 6-7: POLLINATOR FOOD CHAIN ===
   const [removedNode, setRemovedNode] = useState<string | null>(null);
@@ -48,18 +50,155 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
   const [clipB, setClipB] = useState<boolean>(true);
   const [gliderResult, setGliderResult] = useState<string | null>(null);
 
-  // === AGES 10-12: LIVING WATERSHED SIM ===
+  // === AGES 10-14: LIVING WATERSHED SIM ===
   const [trees, setTrees] = useState(50);
   const [farms, setFarms] = useState(50);
   const [wetlands, setWetlands] = useState(40);
   const [solar, setSolar] = useState(50);
 
-  // --- VARIANT: AGE 2 CAUSE & SPLASH ---
-  if (variant === 'age2-cause-board') {
-    const checkDone = (count: number) => {
-      if (count >= 3) onComplete();
+  const drawRampFrame = (
+    ballX: number,
+    ballY: number,
+    trail: Array<{ x: number; y: number }>,
+    curSlope: 'low' | 'high',
+    curSurface: 'ice' | 'wood' | 'grass'
+  ) => {
+    const canvas = rampCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const floorY = h - 42;
+    const rampTopY = curSlope === 'high' ? 48 : 112;
+    const rampStartX = 44;
+    const rampEndX = 210;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#FDF9F0';
+    ctx.fillRect(0, 0, w, h);
+
+    // Distance ruler ticks
+    ctx.fillStyle = '#8A968D';
+    ctx.font = 'bold 11px Nunito, sans-serif';
+    for (let cm = 0; cm <= 100; cm += 20) {
+      const rx = rampEndX + (cm / 100) * (w - rampEndX - 36);
+      ctx.fillRect(rx, floorY + 18, 2, 8);
+      ctx.fillText(`${cm}cm`, rx - 12, floorY + 37);
+    }
+
+    // Flat test surface
+    ctx.fillStyle = curSurface === 'ice' ? '#BCE4F5' : curSurface === 'wood' ? '#D6B185' : '#78A85A';
+    ctx.fillRect(rampEndX, floorY, w - rampEndX - 16, 18);
+
+    // Ramp triangle
+    ctx.fillStyle = '#B88D5E';
+    ctx.beginPath();
+    ctx.moveTo(rampStartX, floorY + 18);
+    ctx.lineTo(rampStartX, rampTopY);
+    ctx.lineTo(rampEndX, floorY);
+    ctx.lineTo(rampEndX, floorY + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Motion trail dots
+    trail.forEach((pt, idx) => {
+      ctx.fillStyle = `rgba(217, 107, 67, ${(idx + 1) / (trail.length + 2) * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Wooden rolling ball
+    ctx.fillStyle = '#D96B43';
+    ctx.beginPath();
+    ctx.arc(ballX, ballY, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1F3528';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#FBEBD4';
+    ctx.beginPath();
+    ctx.arc(ballX - 5, ballY - 5, 4, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  useEffect(() => {
+    if (variant !== 'age5-ramps') return;
+    const rampTopY = slope === 'high' ? 48 : 112;
+    drawRampFrame(54, rampTopY - 12, [], slope, surface);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
     };
+  }, [variant, slope, surface]);
+
+  const launchPhysicsBall = () => {
+    if (animRef.current) cancelAnimationFrame(animRef.current);
+    playNatureSound('whoosh');
+    const canvas = rampCanvasRef.current;
+    if (!canvas) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const floorY = h - 42;
+    const rampTopY = slope === 'high' ? 48 : 112;
+    const rampStartX = 52;
+    const rampEndX = 210;
+
+    // Physics parameters
+    const gravityAccel = slope === 'high' ? 0.34 : 0.19;
+    const frictionMu = surface === 'ice' ? 0.032 : surface === 'wood' ? 0.09 : 0.21;
+
+    let x = rampStartX;
+    let y = rampTopY - 14;
+    let vx = 0.6;
+    const trail: Array<{ x: number; y: number }> = [];
+    let frameCount = 0;
+
+    const step = () => {
+      frameCount++;
+      if (x < rampEndX) {
+        vx += gravityAccel;
+        x += vx;
+        const t = Math.min(1, (x - rampStartX) / (rampEndX - rampStartX));
+        y = rampTopY + t * (floorY - rampTopY) - 14;
+      } else {
+        vx = Math.max(0, vx - frictionMu);
+        x = Math.min(w - 28, x + vx);
+        y = floorY - 15;
+      }
+
+      if (frameCount % 3 === 0) {
+        trail.push({ x, y });
+        if (trail.length > 26) trail.shift();
+      }
+      drawRampFrame(x, y, trail, slope, surface);
+
+      if (vx > 0.06 && x < w - 28) {
+        animRef.current = requestAnimationFrame(step);
+      } else {
+        const cm = Math.max(4, Math.min(100, Math.round(((x - rampEndX) / (w - rampEndX - 36)) * 100)));
+        setRampMsg(
+          `Rolled ${cm} cm! ${
+            surface === 'grass'
+              ? 'High grass FRICTION grabbed the ball and stopped it fast!'
+              : surface === 'ice'
+                ? 'Low ice FRICTION let the ball glide far down the track!'
+                : 'Warm wood gave balanced medium friction!'
+          }`
+        );
+        playCelebration();
+        onComplete();
+      }
+    };
+    animRef.current = requestAnimationFrame(step);
+  };
+
+  // --- VARIANT: AGE 1 & 2 CAUSE & SPLASH ---
+  if (variant === 'age2-cause-board') {
     const countDone = (rainOn ? 1 : 0) + (sunMelt ? 1 : 0) + (lampOn ? 1 : 0) + (seedGrow > 0 ? 1 : 0);
+    const checkDone = (c: number) => {
+      if (c >= 3) onComplete();
+    };
 
     return (
       <div className="space-y-4">
@@ -75,7 +214,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
             onPointerDown={() => {
               playNatureSound('rain');
               setRainOn((v) => !v);
-              speak(rainOn ? 'Rain stops!' : 'Pitter patter! Rain helps flowers bloom!');
+              speakBilingual(rainOn ? 'Rain stops!' : 'Pitter patter! Rain helps flowers bloom!', 'rain');
               checkDone(countDone + 1);
             }}
             className={`story-card story-card-interactive flex flex-col items-center rounded-[30px] p-6 transition ${
@@ -93,7 +232,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
             onPointerDown={() => {
               playNatureSound('splash');
               setSunMelt((v) => !v);
-              speak(sunMelt ? 'Brrr, chilly ice cube!' : 'Warm sun! The ice cube melts into water!');
+              speakBilingual(sunMelt ? 'Brrr, chilly ice cube!' : 'Warm sun! The ice cube melts into water!', 'sun');
               checkDone(countDone + 1);
             }}
             className={`story-card story-card-interactive flex flex-col items-center rounded-[30px] p-6 transition ${
@@ -111,7 +250,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
             onPointerDown={() => {
               playTapPop();
               setLampOn((v) => !v);
-              speak(lampOn ? 'Click! Light off!' : 'Click! Bright cozy lamp on!');
+              speakBilingual(lampOn ? 'Click! Light off!' : 'Click! Bright cozy lamp on!');
               checkDone(countDone + 1);
             }}
             className={`story-card story-card-interactive flex flex-col items-center rounded-[30px] p-6 transition ${
@@ -131,7 +270,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
               const next = (seedGrow + 1) % 4;
               setSeedGrow(next);
               const words = ['Tiny acorn seed!', 'Little green sprout!', 'Growing baby tree!', 'Big oak tree with apples!'];
-              speak(words[next]);
+              speakBilingual(words[next], 'tree');
               checkDone(countDone + 1);
             }}
             className="story-card story-card-interactive flex flex-col items-center rounded-[30px] bg-[#EBF5EE] p-6"
@@ -146,7 +285,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
     );
   }
 
-  // --- VARIANT: AGE 3 SINK OR FLOAT ---
+  // --- VARIANT: AGE 2.5 & 3 SINK OR FLOAT BUOYANCY TANK ---
   if (variant === 'age3-sink-float') {
     const item = FLOAT_ITEMS[sfIdx % FLOAT_ITEMS.length];
     const testPredict = (guessFloat: boolean) => {
@@ -155,8 +294,8 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
       const matched = guessFloat === item.floats;
       const prefix = matched ? 'Great scientist guess!' : 'Ooh, cool science surprise!';
       setSfMsg(`${prefix} ${item.name} ${item.floats ? 'FLOATS' : 'SINKS'}! ${item.why}`);
-      speak(`${item.name} ${item.floats ? 'floats!' : 'sinks!'}`);
-      if (sfIdx >= 2) onComplete();
+      speakBilingual(`${item.name} ${item.floats ? 'floats!' : 'sinks!'}`, 'water');
+      if (sfIdx >= 1) onComplete();
     };
 
     return (
@@ -165,21 +304,28 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
           <p className="font-display text-xl font-bold text-[#1F3528]">{sfMsg}</p>
         </div>
 
-        {/* Animated Water Tank */}
-        <div className="relative mx-auto h-56 max-w-md overflow-hidden rounded-[32px] border-4 border-[#9AC7DE] bg-gradient-to-b from-[#EAF6FC] via-[#BEE2F2] to-[#73B3D2]">
-          <div className="absolute inset-x-0 top-16 h-1 bg-white/70" />
+        <div className="relative mx-auto h-60 max-w-md overflow-hidden rounded-[32px] border-4 border-[#9AC7DE] bg-gradient-to-b from-[#EAF6FC] via-[#BEE2F2] to-[#5CA5C8]">
+          {/* Animated wave surface */}
+          <svg viewBox="0 0 400 40" className="absolute inset-x-0 top-14 w-full opacity-70">
+            <path d="M0 20 Q 50 5 100 20 T 200 20 T 300 20 T 400 20 L 400 40 L 0 40 Z" fill="#8DC8E4" />
+          </svg>
+          {sfTested !== 'none' && (
+            <div className="absolute left-1/2 top-14 -translate-x-1/2 text-2xl animate-ping">💦</div>
+          )}
           <div
             className={`absolute left-1/2 -translate-x-1/2 text-6xl transition-all duration-700 ${
               sfTested === 'none'
                 ? 'top-2'
                 : sfTested === 'float'
                   ? 'top-10 animate-gentle-float'
-                  : 'top-36'
+                  : 'top-40'
             }`}
           >
             {item.emoji}
           </div>
-          <span className="absolute bottom-2 left-4 text-xs font-bold text-white/90">Water Tank</span>
+          <span className="absolute bottom-2 left-4 text-xs font-bold text-white/95">
+            Buoyancy Lab • Density: {item.floats ? '< Water (Floats!)' : '> Water (Sinks!)'}
+          </span>
         </div>
 
         <div className="flex flex-wrap justify-center gap-3">
@@ -277,38 +423,21 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
     );
   }
 
-  // --- VARIANT: AGE 5 RAMP & FRICTION ---
+  // --- VARIANT: AGE 5 REAL 60FPS HTML5 CANVAS RAMP & FRICTION PHYSICS ---
   if (variant === 'age5-ramps') {
-    const launchBall = () => {
-      playNatureSound('whoosh');
-      const dist =
-        (slope === 'high' ? 42 : 22) + (surface === 'ice' ? 46 : surface === 'wood' ? 28 : 10);
-      setBallPos(0);
-      setTimeout(() => {
-        setBallPos(dist);
-        setRampMsg(
-          `The wooden ball rolled ${dist} cm! ${
-            surface === 'grass'
-              ? 'Bumpy grass creates high FRICTION that slows it down!'
-              : surface === 'ice'
-                ? 'Smooth ice has low FRICTION so it glides super far!'
-                : 'Warm wood gives a medium smooth roll!'
-          }`
-        );
-        onComplete();
-      }, 100);
-    };
-
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-4">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onPointerDown={() => setSlope(slope === 'low' ? 'high' : 'low')}
+              onPointerDown={() => {
+                playTapPop();
+                setSlope(slope === 'low' ? 'high' : 'low');
+              }}
               className="tactile-btn rounded-2xl bg-[#E9A825] px-4 py-2.5 text-sm font-bold text-[#1F3528]"
             >
-              Slope: {slope === 'high' ? '⛰️ Steep' : '📐 Gentle'}
+              Slope: {slope === 'high' ? '⛰️ Steep (High Gravity)' : '📐 Gentle Slope'}
             </button>
             {(['ice', 'wood', 'grass'] as const).map((s) => (
               <button
@@ -318,36 +447,32 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
                   playTapPop();
                   setSurface(s);
                 }}
-                className={`tactile-btn rounded-2xl px-4 py-2.5 text-sm font-bold capitalize ${
+                className={`tactile-btn rounded-2xl px-4 py-2.5 text-sm font-bold ${
                   surface === s ? 'bg-[#2F6F4E] text-white' : 'bg-[#F5EFE1] text-[#1F3528]'
                 }`}
               >
-                {s === 'ice' ? '🧊 Ice' : s === 'wood' ? '🪵 Wood' : '🌿 Grass'}
+                {s === 'ice' ? '🧊 Ice (Low Friction)' : s === 'wood' ? '🪵 Wood' : '🌿 Grass (High Friction)'}
               </button>
             ))}
           </div>
           <button
             type="button"
-            onPointerDown={launchBall}
+            onPointerDown={launchPhysicsBall}
             className="tactile-btn inline-flex items-center gap-2 rounded-2xl bg-[#D96B43] px-5 py-2.5 text-sm font-bold text-white"
           >
             <Play className="h-4 w-4" /> Roll Ball!
           </button>
         </div>
 
-        <div className="relative h-44 overflow-hidden rounded-3xl border-2 border-[#E4D9C0] bg-[#FDF9F0] p-4">
-          <div
-            className={`absolute bottom-8 left-4 right-4 h-6 rounded-full ${
-              surface === 'ice' ? 'bg-[#BCE4F5]' : surface === 'wood' ? 'bg-[#D6B185]' : 'bg-[#78A85A]'
-            }`}
-          />
-          <div
-            style={{ left: `calc(10% + ${ballPos * 0.78}%)` }}
-            className="absolute bottom-12 text-4xl transition-all duration-1000 ease-out"
-          >
-            🟠
-          </div>
-          <p className="font-display text-lg font-bold text-[#1F3528]">{rampMsg}</p>
+        <canvas
+          ref={rampCanvasRef}
+          width={680}
+          height={240}
+          className="w-full rounded-[28px] border-2 border-[#E4D9C0] bg-[#FDF9F0] shadow-inner"
+        />
+
+        <div className="rounded-2xl bg-[#EBF5EE] px-5 py-3 text-center font-display text-lg font-bold text-[#1F3528]">
+          {rampMsg}
         </div>
       </div>
     );
@@ -422,7 +547,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
       if (diffs > 1) {
         playGentleNudge();
         setGliderResult(
-          '⚠️ Not a Fair Test! You changed BOTH Wing Shape AND Nose Weight at once — so a scientist cannot know which variable caused the flight difference! Hold one variable constant.'
+          '⚠️ Not a Fair Test! You changed BOTH Wing Shape AND Nose Weight at once — hold one variable constant so you know what caused the flight change!'
         );
         return;
       }
@@ -491,7 +616,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
     );
   }
 
-  // --- VARIANT: AGES 10-12 LIVING WATERSHED SIM ---
+  // --- VARIANT: AGES 10-14 LIVING WATERSHED & ENERGY SIM ---
   const waterClarity = Math.max(0, Math.min(100, Math.round(trees * 0.45 + wetlands * 0.65 - farms * 0.25 + 15)));
   const foodSupply = Math.max(0, Math.min(100, Math.round(farms * 0.9 + waterClarity * 0.25)));
   const biodiversity = Math.max(0, Math.min(100, Math.round(trees * 0.5 + wetlands * 0.55 - Math.max(0, farms - 75) * 0.6)));
@@ -503,7 +628,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-4">
         <div>
           <h4 className="font-display text-xl font-bold text-[#1F3528]">
-            🌊 Living Watershed Systems Simulator
+            🌊 Living Watershed &amp; Clean Energy Systems Simulator
           </h4>
           <p className="text-sm text-[#4D6656]">
             Goal: Reach ≥70 Water Clarity, ≥65 Food Supply, ≥70 Biodiversity &amp; ≥65 Clean Energy simultaneously!
@@ -518,7 +643,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
             }}
             className="tactile-btn inline-flex items-center gap-1.5 rounded-2xl bg-[#2F6F4E] px-4 py-2.5 text-sm font-bold text-white"
           >
-            <Sparkles className="h-4 w-4" /> Watershed Thriving! Log Win
+            <Sparkles className="h-4 w-4" /> Systems Thriving! Log Win
           </button>
         )}
       </div>
@@ -529,7 +654,7 @@ export const WonderLabGame: React.FC<Props> = ({ variant, onComplete }) => {
             { label: '🌳 Oak Forest Canopy', val: trees, set: setTrees, col: '#2F6F4E' },
             { label: '🌾 Sustainable Farms', val: farms, set: setFarms, col: '#C7821B' },
             { label: '🦆 River Wetlands Filter', val: wetlands, set: setWetlands, col: '#3B82A6' },
-            { label: '☀️ Community Solar', val: solar, set: setSolar, col: '#D96B43' },
+            { label: '☀️ Community Solar & Storage', val: solar, set: setSolar, col: '#D96B43' },
           ].map((s) => (
             <div key={s.label}>
               <div className="flex justify-between text-sm font-bold text-[#1F3528]">

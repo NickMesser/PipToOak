@@ -1,0 +1,19 @@
+{
+  "name": "PipToOak — Whole-Child Play, Milestones & Real-Life Skills",
+  "short_name": "PipToOak",
+  "description": "Research-backed whole-child interactive games, real-world quests, bilingual discovery, and milestone tracking from Age 1 to Age 14.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FDF9F0",
+  "theme_color": "#2F6F4E",
+  "categories": ["education", "kids", "family"],
+  "icons": [
+    {
+      "src": "/images/pip-mascot.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

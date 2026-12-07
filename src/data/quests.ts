@@ -1,10 +1,44 @@
 import { OffScreenQuest } from '../types';
 
 export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
-  // AGE 2 (6 rich hands-on toddler quests)
+  // AGE 1 (12-24m)
+  {
+    id: 'q-a1-peekaboo-scarf',
+    ageId: 'age-1',
+    domain: 'executive',
+    title: 'Silky Scarf Peekaboo & Find the Ball',
+    duration: '5–8 min',
+    setting: 'Living Room',
+    materials: ['1 light scarf or dish towel', '1 soft ball or plush bear'],
+    steps: [
+      'Hide the plush bear halfway under the scarf and ask warmly: "Where is Bear?"',
+      'Cheer softly when your 1-year-old pulls the scarf away—then hide it completely!',
+      'Let them take a turn hiding the ball while you pretend to look around playfully.',
+    ],
+    zpdPrompt: 'Pause 3–4 seconds before helping—let their curiosity drive the reach!',
+    whyItWorks: 'Builds object permanence, early working memory, and joyful Serve-and-Return communication.',
+  },
+  {
+    id: 'q-a1-cup-stack',
+    ageId: 'age-1',
+    domain: 'math',
+    title: 'Kitchen Measuring-Cup Nest & Roll',
+    duration: '8 min',
+    setting: 'Kitchen',
+    materials: ['3 nested plastic measuring cups', '1 wooden spoon'],
+    steps: [
+      'Sit on the kitchen rug and nest the small cup inside the medium and big cups.',
+      'Stack 2 cups into a tower and giggle together when it tumbles down!',
+      'Narrate every spatial word: "IN! OUT! ON TOP! BIG cup, little cup!"',
+    ],
+    zpdPrompt: 'Model placing one cup gently on top, then hand them the second cup.',
+    whyItWorks: 'CDC 18m stacking milestone + early Montessori sensorial size discrimination.',
+  },
+
+  // AGE 2 EARLY (24-30m)
   {
     id: 'q-a2-veggie-spa',
-    ageId: 'age-2',
+    ageId: 'age-2-early',
     domain: 'life',
     title: 'The Sink Veggie Spa',
     duration: '10 min',
@@ -20,23 +54,23 @@ export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
   },
   {
     id: 'q-a2-dialogic-book',
-    ageId: 'age-2',
+    ageId: 'age-2-early',
     domain: 'language',
     title: '5-Minute PEER Picture-Book Flip',
     duration: '5–8 min',
     setting: 'Storytime',
     materials: ['Any favorite board book with animals or everyday scenes'],
     steps: [
-      'Let your toddler hold the book and turn pages one by one (CDC 30m fine-motor milestone!).',
-      'Prompt with Wh- or Completion questions: "What is the bear doing?" or "Brown bear sees a…"',
+      'Let your toddler hold the book and turn pages gently.',
+      'Prompt with Wh- or Completion questions: "Where is the bear?" or "Brown bear sees a…"',
       'Evaluate warmly, Expand by 2–3 words ("Yes! A sleepy brown bear eating berries!"), and invite them to repeat.',
     ],
-    zpdPrompt: 'Wait 5 full seconds after asking a question—toddlers need extra auditory processing time.',
+    zpdPrompt: 'Wait 4–5 full seconds after asking a question—toddlers need extra auditory processing time.',
     whyItWorks: 'Whitehurst Dialogic Reading RCTs show PEER/CROWD turns accelerate toddler vocabulary by months.',
   },
   {
     id: 'q-a2-sock-basket',
-    ageId: 'age-2',
+    ageId: 'age-2-early',
     domain: 'math',
     title: 'Big Shoe / Little Shoe & Color Basket',
     duration: '8 min',
@@ -52,7 +86,7 @@ export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
   },
   {
     id: 'q-a2-ice-sun',
-    ageId: 'age-2',
+    ageId: 'age-2-early',
     domain: 'science',
     title: 'Sunny Ice-Cube Rescue',
     duration: '10 min',
@@ -66,37 +100,55 @@ export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
     zpdPrompt: 'Let them pour the warm water themselves—hands-on intervention drives toddler causal learning.',
     whyItWorks: 'Gopnik & Sobel: 2-year-olds build deterministic causal models by physically triggering change.',
   },
+
+  // AGE 2 LATE (30-36m)
   {
-    id: 'q-a2-freeze-livingroom',
-    ageId: 'age-2',
+    id: 'q-a25-freeze-livingroom',
+    ageId: 'age-2-late',
     domain: 'executive',
-    title: 'Living Room Freeze-Statues',
-    duration: '5 min',
+    title: 'Living Room Freeze-Statues & Two-Step Quests',
+    duration: '6 min',
     setting: 'Living Room',
-    materials: ['Any favorite joyful song or your own singing'],
+    materials: ['Favorite upbeat song', '2 pillows'],
     steps: [
-      'Dance, march, or stomp slowly around the rug while the music plays.',
-      'Pause the music and shout warmly: "FREEZE like a sleepy bear!" Hold still for 3 seconds.',
-      'Restart the music and giggle together—try fast marching vs. slow tiptoeing!',
+      'Dance or march around the rug while music plays; pause and shout warmly: "FREEZE like a sleepy bear!"',
+      'Give a playful 2-step quest: "Touch the green pillow, THEN jump with both feet!"',
+      'Swap roles—let your 2.5-year-old be the Boss who tells YOU two silly steps!',
     ],
-    zpdPrompt: 'Model freezing dramatically yourself so your toddler mirrors your body brake.',
-    whyItWorks: 'Harvard Center on the Developing Child: Stop-and-Go games directly wire toddler inhibitory control.',
+    zpdPrompt: 'Hold up two fingers while naming step 1 and step 2 to anchor working memory.',
+    whyItWorks: 'CDC 30m 2-step instruction & two-foot jump milestones + Harvard inhibitory control.',
   },
   {
-    id: 'q-a2-midline-bubbles',
-    ageId: 'age-2',
+    id: 'q-a25-midline-bubbles',
+    ageId: 'age-2-late',
     domain: 'motor',
     title: 'Bubble Pop & Two-Foot Frog Jumps',
     duration: '8 min',
     setting: 'Outdoors',
     materials: ['Soap bubbles or a soft scarf', 'A flat pillow or chalk circle'],
     steps: [
-      'Blow bubbles slightly to the left and right so your toddler reaches across their body midline to pop them.',
+      'Blow bubbles slightly left and right so your child reaches across their body midline to pop them.',
       'Lay down a flat cushion or draw a chalk pond: "Can both feet jump IN the pond like a frog?"',
       'Finish with 3 slow "blow a giant imaginary bubble" deep belly breaths.',
     ],
-    zpdPrompt: 'Hold both of their hands for the first two jumps, then fade to one hand as balance grows.',
-    whyItWorks: 'CDC 30m two-foot jump milestone + Pediatric OT crossing-the-midline & calm breath regulation.',
+    zpdPrompt: 'Hold both hands for the first two jumps, then fade to one hand as balance grows.',
+    whyItWorks: 'CDC 30m two-foot jump milestone + Pediatric OT crossing-the-midline & calm regulation.',
+  },
+  {
+    id: 'q-a25-lid-twist',
+    ageId: 'age-2-late',
+    domain: 'life',
+    title: 'The Treasure Jar Lid Twist Station',
+    duration: '10 min',
+    setting: 'Kitchen',
+    materials: ['3–4 clean plastic jars/containers with twist lids', 'Hidden raisins, acorns, or pom-poms'],
+    steps: [
+      'Hide one fun treasure (a berry, acorn, or toy duck) inside each clean plastic jar.',
+      'Invite your child to hold the jar steady with one hand and twist the lid open with the other!',
+      'Let them re-hide treasures and twist lids back on for YOU to guess.',
+    ],
+    zpdPrompt: 'Start lids slightly loosened so success feels achievable, then tighten gradually.',
+    whyItWorks: 'CDC 30m fine-motor twisting milestone + bilateral hand coordination.',
   },
 
   // AGE 3
@@ -332,22 +384,6 @@ export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
     zpdPrompt: 'Ask: "When might a slightly cheaper per-ounce mega pack actually be wasteful?" (If it spoils!)',
     whyItWorks: 'Jump$tart Grade 4 financial reasoning + UNESCO food-waste awareness.',
   },
-  {
-    id: 'q-a89-glider-fairtest',
-    ageId: 'age-8-9',
-    domain: 'science',
-    title: 'Controlled Paper Glider Trials',
-    duration: '20 min',
-    setting: 'Outdoors',
-    materials: ['2 identical sheets of paper', '1 paperclip', 'Tape measure or footsteps'],
-    steps: [
-      'Fold two identical gliders and throw each 3 times to establish a baseline average.',
-      'Change ONLY ONE variable (clip 1 paperclip to the nose of Glider B) and re-test 3 times.',
-      'Record distances and discuss why averaging 3 trials beats trusting a single lucky throw.',
-    ],
-    zpdPrompt: 'Ask: "How did holding the paper type and launch spot constant make this a Fair Test?"',
-    whyItWorks: 'NGSS Grades 3–4 experimental control of variables + data averaging.',
-  },
 
   // AGES 10-12
   {
@@ -379,7 +415,7 @@ export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
       'Spot subtle persuasion tricks (bright health halos on sugary cereal, emotional clickbait headlines).',
       'Find one trustworthy primary source together so they see what strong journalism/science looks like.',
     ],
-    zpdPrompt: 'Emphasize *curious verification* rather than cynicism—"Good thinkers check receipts!"',
+    zpdPrompt: 'Emphasize curious verification rather than cynicism—"Good thinkers check receipts!"',
     whyItWorks: 'Epistemic vigilance research: building structural knowledge of information ecosystems beats simple skepticism nudges.',
   },
   {
@@ -397,5 +433,39 @@ export const OFF_SCREEN_QUESTS: OffScreenQuest[] = [
     ],
     zpdPrompt: 'Ask: "Why do we lean FORWARD instead of tilting the head back during a nosebleed?"',
     whyItWorks: 'Real-world pre-teen self-sufficiency and calm crisis readiness.',
+  },
+
+  // AGES 13-14
+  {
+    id: 'q-a1314-paycheck-compound',
+    ageId: 'age-13-14',
+    domain: 'life',
+    title: 'Real Paycheck, Tax & Compound Plan',
+    duration: '20 min',
+    setting: 'Living Room',
+    materials: ['Sample paycheck stub or hourly wage scenario', 'Notebook'],
+    steps: [
+      'Take a sample $200 teen job paycheck: calculate taxes, 50% Needs/Expenses, 30% Wants, 20% Long-Term Savings.',
+      'Project what saving $40/month from age 14 to 44 grows to at 7% compounded vs. waiting until 24.',
+      'Discuss one skill or neighborhood mini-service they’d enjoy earning real income from.',
+    ],
+    zpdPrompt: 'Ask: "How does automating savings BEFORE spending remove willpower friction?"',
+    whyItWorks: 'Jump$tart Grade 8 investing & real-world financial agency.',
+  },
+  {
+    id: 'q-a1314-active-recall',
+    ageId: 'age-13-14',
+    domain: 'executive',
+    title: 'Teach-Back Active Recall Sprint',
+    duration: '20 min',
+    setting: 'Living Room',
+    materials: ['1 school chapter or topic of personal interest', 'Blank index card'],
+    steps: [
+      'Read or explore a topic for 10 focused minutes with phones in another room.',
+      'Close the book completely and explain the 3 core ideas aloud from memory (Feynman Technique!).',
+      'Schedule a 2-minute revisit 2 days later and 7 days later to lock in spaced repetition.',
+    ],
+    zpdPrompt: 'Ask: "Where did your explanation feel fuzzy? That’s the exact goldmine to re-check!"',
+    whyItWorks: 'Cognitive science meta-analyses prove retrieval practice & spacing double long-term retention.',
   },
 ];

@@ -35,13 +35,41 @@ export const StoryLoomGame: React.FC<Props> = ({ variant, onComplete }) => {
     { prompt: 'Which word starts with the /s/ sound like SUN ☀️?', choices: ['🐍 SNAKE', '🐻 BEAR', '🐟 FISH'], answer: '🐍 SNAKE' },
   ];
 
-  // === AGE 5: CVC WORD LOOM ===
+  // === AGE 5: EXPANDED CVC WORD LOOM (8 Families!) ===
   const CVC_WORDS = [
     { sounds: ['c', 'a', 't'], word: 'CAT', emoji: '🐱', choices: ['🐱 Cat', '🐶 Dog', '🐷 Pig'] },
     { sounds: ['s', 'u', 'n'], word: 'SUN', emoji: '☀️', choices: ['🌙 Moon', '☀️ Sun', '⭐ Star'] },
     { sounds: ['p', 'i', 'g'], word: 'PIG', emoji: '🐷', choices: ['🦆 Duck', '🐷 Pig', '🦊 Fox'] },
+    { sounds: ['d', 'o', 'g'], word: 'DOG', emoji: '🐶', choices: ['🐶 Dog', '🐸 Frog', '🦉 Owl'] },
+    { sounds: ['b', 'u', 'g'], word: 'BUG', emoji: '🐞', choices: ['🐝 Bee', '🐞 Bug', '🐟 Fish'] },
+    { sounds: ['h', 'a', 't'], word: 'HAT', emoji: '🎩', choices: ['🎩 Hat', '🥾 Boot', '🧤 Glove'] },
   ];
   const [blendedIdx, setBlendedIdx] = useState(-1);
+
+  // === AGES 13-14: LOGICAL FALLACY & ARGUMENT LAB ===
+  const A1314_FALLACIES = [
+    {
+      badge: 'Debate Claim #1',
+      quote: '“If we add a neighborhood bike lane, soon they’ll ban every single car in the entire country!”',
+      verdict: 'Slippery Slope / False Extremes',
+      choices: ['Slippery Slope / False Extremes', 'Strong Evidence-Based Premise', 'Fair Trade-Off Analysis'],
+      why: 'Jumping from one modest local change straight to an extreme unsupported catastrophe is a classic Slippery Slope fallacy!',
+    },
+    {
+      badge: 'Debate Claim #2',
+      quote: '“Either you buy this $180 brand-name water bottle, or you clearly don’t care about staying hydrated!”',
+      verdict: 'False Dichotomy (Either/Or Trap)',
+      choices: ['False Dichotomy (Either/Or Trap)', 'Peer-Reviewed Data', 'Steel-Man Counterargument'],
+      why: 'It pretends only 2 extreme options exist while hiding dozens of affordable, practical alternatives!',
+    },
+    {
+      badge: 'Debate Claim #3',
+      quote: '“Don’t listen to Maya’s math about solar savings — she once wore mismatched socks to school!”',
+      verdict: 'Ad Hominem (Attacking the Person)',
+      choices: ['Ad Hominem (Attacking the Person)', 'Valid Statistical Critique', 'Primary Source Evidence'],
+      why: 'Attacking someone’s personal quirk instead of evaluating their actual math/evidence is Ad Hominem!',
+    },
+  ];
 
   // === AGES 6-7: STORY DETECTIVE INFERENCE ===
   const A67_STORIES = [
@@ -284,6 +312,44 @@ export const StoryLoomGame: React.FC<Props> = ({ variant, onComplete }) => {
           ))}
         </div>
         {msg && <p className="font-display text-base font-bold text-[#2F6F4E]">{msg}</p>}
+      </div>
+    );
+  }
+
+  // === AGES 13-14: LOGICAL FALLACY LAB ===
+  if (variant === 'age1314-fallacies') {
+    const fl = A1314_FALLACIES[idx % A1314_FALLACIES.length];
+    return (
+      <div className="space-y-5">
+        <div className="rounded-3xl border-2 border-[#D8CCB4] bg-[#FFFDF8] p-6 shadow-sm">
+          <span className="inline-block rounded-full bg-[#F3EFFA] px-3 py-1 text-xs font-extrabold uppercase text-[#7357A0]">
+            🏛️ {fl.badge}
+          </span>
+          <h4 className="mt-3 font-display text-2xl font-bold text-[#1F3528]">{fl.quote}</h4>
+          <p className="mt-2 text-sm font-semibold text-[#526B5C]">
+            Identify the rhetorical pattern beneath this argument:
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {fl.choices.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onPointerDown={() => handleChoice(c, fl.verdict, A1314_FALLACIES.length, fl.why)}
+              className="tactile-btn rounded-2xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-4 font-display text-base font-bold text-[#1F3528] hover:border-[#2F6F4E]"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {msg && (
+          <div className="flex items-start gap-2 rounded-2xl bg-[#EBF5EE] p-4 text-sm font-bold text-[#1F3528]">
+            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#2F6F4E]" />
+            <span>{msg}</span>
+          </div>
+        )}
       </div>
     );
   }

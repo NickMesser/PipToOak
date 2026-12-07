@@ -92,6 +92,17 @@ export const HeartGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
         ],
       },
     ],
+    'age1314-boundaries': [
+      {
+        emoji: '💬🧭',
+        title: 'Integrity & Digital Boundaries: The Group-Chat Pile-On',
+        story: 'A friend shares an embarrassing edited photo of a classmate in your group chat and tags you to laugh along. What holds both integrity AND clear boundaries?',
+        choices: [
+          { label: 'Refuse to pile on calmly ("Hey, that’s not cool—let’s delete that") and check in kindly with the classmate privately', ok: true, reply: 'Quiet courage! Calm, direct boundaries shift group norms faster than staying silent or starting a screaming match.' },
+          { label: 'Send laughing emojis so you don’t look awkward', ok: false, reply: 'Joining a pile-on hurts someone deeply and erodes your own self-respect—try a calm firm boundary!' },
+        ],
+      },
+    ],
   };
 
   // === AGE 2 SPECIAL VIEW ===

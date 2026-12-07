@@ -1,4 +1,14 @@
-export type AgeGroupId = 'age-2' | 'age-3' | 'age-4' | 'age-5' | 'age-6-7' | 'age-8-9' | 'age-10-12';
+export type AgeGroupId =
+  | 'age-1'
+  | 'age-2-early'
+  | 'age-2-late'
+  | 'age-3'
+  | 'age-4'
+  | 'age-5'
+  | 'age-6-7'
+  | 'age-8-9'
+  | 'age-10-12'
+  | 'age-13-14';
 
 export type DomainId =
   | 'language'
@@ -11,6 +21,7 @@ export type DomainId =
   | 'motor';
 
 export type GameEngineId =
+  | 'living-book'
   | 'toddler-meadow'
   | 'two-word-story'
   | 'body-bounce'
@@ -23,6 +34,47 @@ export type GameEngineId =
   | 'music-atelier'
   | 'wiggle-map'
   | 'shape-builder';
+
+export type BilingualLang = 'none' | 'es' | 'fr' | 'zh';
+
+export interface AccessibilityPrefs {
+  reducedMotion: boolean;
+  calmPalette: boolean;
+  dyslexiaFont: boolean;
+  highContrast: boolean;
+  waitSeconds: number; // 2 to 7 seconds auditory processing buffer
+  bilingualLang: BilingualLang;
+}
+
+export interface JournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  domain: DomainId;
+  title: string;
+  note: string;
+}
+
+export interface ChildProfile {
+  id: string;
+  name: string;
+  birthdate: string; // YYYY-MM-DD (optional or used to auto-match age stage)
+  avatar: string;
+  selectedAge: AgeGroupId;
+  completedActivities: Record<string, number>;
+  checkedMilestones: Record<string, boolean>;
+  completedQuests: Record<string, boolean>;
+  journal: JournalEntry[];
+  zpdLevels: Record<string, number>; // engineId -> 1 | 2 | 3
+}
+
+export interface FamilyAppState {
+  version: 2;
+  activeChildId: string;
+  children: ChildProfile[];
+  toddlerLock: boolean;
+  sessionMinutesCap: number;
+  a11y: AccessibilityPrefs;
+}
 
 export interface DomainMeta {
   id: DomainId;
@@ -38,7 +90,7 @@ export interface DomainMeta {
 
 export interface AgeMilestone {
   id: string;
-  subStage: string; // e.g. "24 Months", "30 Months", "36 Months", "Age 4"
+  subStage: string;
   domain: DomainId;
   statement: string;
   source: string;
@@ -69,8 +121,8 @@ export interface ActivityItem {
   emoji: string;
   durationMinutes: number;
   isToddlerTouch?: boolean;
-  coPlayPrompt: string; // Bridges AAP video deficit!
-  realWorldBridge: string; // Immediate offline transfer idea
+  coPlayPrompt: string;
+  realWorldBridge: string;
   milestoneLinked: string;
   researchBacking: string;
   fourPillarsNote: string;
@@ -88,16 +140,8 @@ export interface AgeGroupProfile {
   developmentalSummary: string;
   brainFocus: string;
   aapGuidance: string;
+  bedtimePrompts: string[];
   pedagogySynthesis: string[];
   whatHelpsExcel: string[];
   milestones: AgeMilestone[];
-}
-
-export interface ProgressState {
-  completedActivities: Record<string, number>; // activityId -> times explored
-  checkedMilestones: Record<string, boolean>;
-  completedQuests: Record<string, boolean>;
-  selectedAge: AgeGroupId;
-  toddlerLock: boolean;
-  sessionMinutesCap: number;
 }

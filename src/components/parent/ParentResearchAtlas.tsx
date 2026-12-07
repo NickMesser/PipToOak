@@ -5,15 +5,37 @@ import { DOMAINS } from '../../data/domains';
 
 const PROGRESSION_MATRIX = [
   {
-    age: 'Age 2 (24–36m)',
-    language: '2-word pairs → 50+ words, PEER book pointing',
-    math: 'Big/small, one/many, shape matching',
-    science: 'Deterministic tap/drop cause-and-effect',
+    age: 'Age 1 (12–24m)',
+    language: 'Joint attention, pointing, first 3–15 words',
+    math: 'Big vs. little, cup nesting, stacking 2+',
+    science: 'Sensorimotor tap/drop switches & peekaboo',
+    sel: 'Social referencing, imitating cozy faces',
+    executive: 'Object permanence & emerging pause cues',
+    life: 'Imitating wiping tray, pushing arm in sleeve',
+    creative: 'First pentatonic palm chimes & songs',
+    motor: 'Walking, climbing low step, body boops',
+  },
+  {
+    age: '24–30m (Early 2)',
+    language: '2-word pairs, book pointing, PEER expansion',
+    math: 'Big/small, one/many, Montessori shape nesting',
+    science: 'Deterministic cloud/sun/switch cause-effect',
     sel: 'Coregulation, basic feelings, noticing upset',
-    executive: 'Stop-and-Go Freeze Dance, 2-step cues',
-    life: 'Veggie washing, toy/laundry sorting, routines',
-    creative: 'Pentatonic music, free sensory stamping',
-    motor: '2-foot jump, body parts, midline reach',
+    executive: 'Stop-and-Go Freeze Dance inhibition',
+    life: 'Veggie washing, toy vs. laundry sorting',
+    creative: 'Pentatonic xylophone & free sensory play',
+    motor: 'Body-part pointing, running, ball kicking',
+  },
+  {
+    age: '30–36m (Late 2)',
+    language: '~50 words, noun+verb, pronouns I/me/we',
+    math: 'First color mastery, size & sorting pairs',
+    science: 'Symbolic pretend play & splash float/sink',
+    sel: 'Parallel-to-associative play & "Look at me!"',
+    executive: 'Following 2-step instructions (CDC 30m!)',
+    life: 'Clean-up routines, twisting lids, loose clothes',
+    creative: 'Botanical meadow stamping & rhythms',
+    motor: 'Two-foot jumping, page turning, finger trace',
   },
   {
     age: 'Age 3',
@@ -81,6 +103,17 @@ const PROGRESSION_MATRIX = [
     creative: 'Scaled coordinate eco-park architecture',
     motor: 'Map scale conversion (cm→km) & trail pack',
   },
+  {
+    age: 'Ages 13–14',
+    language: 'Logical fallacies, rhetoric & primary sources',
+    math: 'Exponential compound interest & expected value',
+    science: 'Clean energy grid & carbon sustainability trade-offs',
+    sel: 'Digital boundaries, peer integrity & self-advocacy',
+    executive: 'Active recall, spaced repetition & deep work',
+    life: 'Paychecks/taxes, full meal cooking & risk',
+    creative: 'Walkable civic eco-district urban design',
+    motor: 'Backcountry route pacing & offline navigation',
+  },
 ];
 
 export const ParentResearchAtlas: React.FC = () => {
@@ -123,7 +156,7 @@ export const ParentResearchAtlas: React.FC = () => {
       <div className="story-card overflow-hidden rounded-[30px]">
         <div className="border-b border-[#E8DFCA] bg-[#FFFDF8] p-5">
           <h4 className="font-display text-2xl font-bold text-[#1F3528]">
-            🗺️ Complete Whole-Child Trajectory Matrix (Ages 2 → 12)
+            🗺️ Complete Whole-Child Trajectory Matrix (Ages 1 → 14)
           </h4>
           <p className="text-sm font-semibold text-[#4D6656]">
             How every single real-life skill grows organically from a tiny pip into a resilient oak.
@@ -143,10 +176,10 @@ export const ParentResearchAtlas: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-[#EFE7D6]">
               {PROGRESSION_MATRIX.map((row, idx) => (
-                <tr key={row.age} className={idx === 0 ? 'bg-[#EBF5EE]/70 font-bold' : 'bg-[#FFFDF8]'}>
+                <tr key={row.age} className={idx === 1 ? 'bg-[#EBF5EE]/70 font-bold' : 'bg-[#FFFDF8]'}>
                   <td className="p-3 font-display text-sm font-bold text-[#2F6F4E] whitespace-nowrap">
                     {row.age}
-                    {idx === 0 && <span className="ml-1.5 rounded-full bg-[#2F6F4E] px-2 py-0.5 text-[10px] text-white">Now</span>}
+                    {idx === 1 && <span className="ml-1.5 rounded-full bg-[#2F6F4E] px-2 py-0.5 text-[10px] text-white">Now</span>}
                   </td>
                   <td className="p-3 text-[#2E4638]">{row.language}</td>
                   <td className="p-3 text-[#2E4638]">{row.math}</td>

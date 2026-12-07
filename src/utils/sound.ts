@@ -1,12 +1,77 @@
-// Warm, non-overstimulating Web Audio synthesizer & Web Speech API narrator
-// Designed per Child-Computer Interaction (CCI) toddler guidelines:
+import { BilingualLang } from '../types';
+
+// Warm, non-overstimulating Web Audio synthesizer & Bilingual Web Speech API narrator
+// Designed per Child-Computer Interaction (CCI) toddler & neurodivergent guidelines:
 // - Soft marimba / pentatonic chimes (zero harsh buzzers or loud alarms)
-// - Non-overlapping voice prompts (cancels prior utterance cleanly)
-// - Respects global sound & voice mute preferences
+// - Non-overlapping voice prompts with configurable auditory processing wait time
+// - Optional Bilingual Immersion (Spanish, French, Mandarin) leveraging ages 1-6 phonetic plasticity
 
 let audioCtx: AudioContext | null = null;
 let soundEnabled = true;
 let voiceEnabled = true;
+let bilingualLang: BilingualLang = 'none';
+let waitSeconds = 3;
+
+export const BILINGUAL_META: Record<BilingualLang, { label: string; bcp47: string; flag: string }> = {
+  none: { label: 'English Only', bcp47: 'en-US', flag: '🇺🇸' },
+  es: { label: 'English + Español', bcp47: 'es-ES', flag: '🇪🇸' },
+  fr: { label: 'English + Français', bcp47: 'fr-FR', flag: '🇫🇷' },
+  zh: { label: 'English + 中文', bcp47: 'zh-CN', flag: '🇨🇳' },
+};
+
+// Core bilingual vocabulary dictionary for toddler & early childhood immersion
+export const VOCAB_TRANSLATIONS: Record<string, Record<Exclude<BilingualLang, 'none'>, string>> = {
+  bear: { es: 'Oso', fr: 'Ours', zh: '小熊 (Xiǎo xióng)' },
+  duck: { es: 'Pato', fr: 'Canard', zh: '小鸭 (Xiǎo yā)' },
+  frog: { es: 'Rana', fr: 'Grenouille', zh: '青蛙 (Qīng wā)' },
+  owl: { es: 'Búho', fr: 'Hibou', zh: '猫头鹰 (Māo tóu yīng)' },
+  apple: { es: 'Manzana', fr: 'Pomme', zh: '苹果 (Píng guǒ)' },
+  carrot: { es: 'Zanahoria', fr: 'Carotte', zh: '胡萝卜 (Hú luó bo)' },
+  sun: { es: 'Sol', fr: 'Soleil', zh: '太阳 (Tài yáng)' },
+  rain: { es: 'Lluvia', fr: 'Pluie', zh: '雨 (Yǔ)' },
+  flower: { es: 'Flor', fr: 'Fleur', zh: '花 (Huā)' },
+  circle: { es: 'Círculo', fr: 'Cercle', zh: '圆形 (Yuán xíng)' },
+  square: { es: 'Cuadrado', fr: 'Carré', zh: '正方形 (Zhèng fāng xíng)' },
+  triangle: { es: 'Triángulo', fr: 'Triangle', zh: '三角形 (Sān jiǎo xíng)' },
+  happy: { es: 'Feliz', fr: 'Content', zh: '开心 (Kāi xīn)' },
+  sad: { es: 'Triste', fr: 'Triste', zh: '难过 (Nán guò)' },
+  sleepy: { es: 'Con sueño', fr: 'Endormi', zh: '困了 (Kùn le)' },
+  ears: { es: 'Orejas', fr: 'Oreilles', zh: '耳朵 (Ěr duo)' },
+  eyes: { es: 'Ojos', fr: 'Yeux', zh: '眼睛 (Yǎn jing)' },
+  nose: { es: 'Nariz', fr: 'Nez', zh: '鼻子 (Bí zi)' },
+  hands: { es: 'Manos', fr: 'Mains', zh: '手 (Shǒu)' },
+  belly: { es: 'Barriga', fr: 'Ventre', zh: '肚子 (Dù zi)' },
+  toes: { es: 'Dedos del pie', fr: 'Orteils', zh: '脚趾 (Jiǎo zhǐ)' },
+  one: { es: 'Uno', fr: 'Un', zh: '一 (Yī)' },
+  two: { es: 'Dos', fr: 'Deux', zh: '二 (Èr)' },
+  three: { es: 'Tres', fr: 'Trois', zh: '三 (Sān)' },
+  four: { es: 'Cuatro', fr: 'Quatre', zh: '四 (Sì)' },
+  water: { es: 'Agua', fr: 'Eau', zh: '水 (Shuǐ)' },
+  tree: { es: 'Árbol', fr: 'Arbre', zh: '树 (Shù)' },
+  block: { es: 'Bloque', fr: 'Bloc', zh: '积木 (Jī mù)' },
+};
+
+export function translateWord(key: string, lang: BilingualLang = bilingualLang): string | null {
+  if (lang === 'none') return null;
+  const entry = VOCAB_TRANSLATIONS[key.toLowerCase()];
+  return entry ? entry[lang] : null;
+}
+
+export function setBilingualLang(lang: BilingualLang) {
+  bilingualLang = lang;
+}
+
+export function getBilingualLang(): BilingualLang {
+  return bilingualLang;
+}
+
+export function setWaitSeconds(sec: number) {
+  waitSeconds = Math.max(2, Math.min(7, sec));
+}
+
+export function getWaitSeconds(): number {
+  return waitSeconds;
+}
 
 function getCtx(): AudioContext | null {
   if (!soundEnabled) return null;
@@ -34,10 +99,9 @@ export function setVoiceEnabled(enabled: boolean) {
 }
 
 export function getAudioPrefs() {
-  return { soundEnabled, voiceEnabled };
+  return { soundEnabled, voiceEnabled, bilingualLang, waitSeconds };
 }
 
-// Warm wooden marimba tone
 export function playTone(freq: number, duration = 0.28, type: OscillatorType = 'sine', volume = 0.16, delay = 0) {
   const ctx = getCtx();
   if (!ctx) return;
@@ -57,7 +121,6 @@ export function playTone(freq: number, duration = 0.28, type: OscillatorType = '
   osc.stop(now + duration + 0.02);
 }
 
-// Pentatonic C-major scale (C5, D5, E5, G5, A5, C6, D6, E6) — always harmonious!
 export const PENTATONIC_NOTES = [
   { name: 'C', freq: 523.25, color: '#D96B43', label: 'Do' },
   { name: 'D', freq: 587.33, color: '#E9A825', label: 'Re' },
@@ -90,7 +153,6 @@ export function playWoodDrum(pitch = 160) {
   osc.stop(now + 0.2);
 }
 
-// Gentle warm celebratory arpeggio (intrinsic joy, never loud or jarring)
 export function playCelebration() {
   const notes = [523.25, 659.25, 783.99, 1046.5];
   notes.forEach((f, idx) => {
@@ -98,13 +160,11 @@ export function playCelebration() {
   });
 }
 
-// Soft "try again" nudge (gentle wooden double-tap, never a harsh buzzer!)
 export function playGentleNudge() {
   playTone(329.63, 0.16, 'sine', 0.1, 0);
   playTone(293.66, 0.2, 'sine', 0.09, 0.1);
 }
 
-// Friendly sound effects for toddler discovery
 export function playNatureSound(kind: 'splash' | 'rain' | 'sparkle' | 'whoosh' | 'bird') {
   if (kind === 'splash') {
     playTone(300, 0.12, 'sine', 0.13, 0);
@@ -124,23 +184,49 @@ export function playNatureSound(kind: 'splash' | 'rain' | 'sparkle' | 'whoosh' |
   }
 }
 
-// Paced, toddler-friendly spoken guidance using Web Speech API
-export function speak(text: string, rate = 0.92, pitch = 1.08) {
+function makeUtterance(text: string, langCode: string, rate = 0.92, pitch = 1.06): SpeechSynthesisUtterance {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = langCode;
+  utter.rate = rate;
+  utter.pitch = pitch;
+  utter.volume = 0.95;
+  const voices = window.speechSynthesis.getVoices();
+  const prefix = langCode.split('-')[0].toLowerCase();
+  const preferred =
+    voices.find((v) => v.lang.toLowerCase().startsWith(prefix) && /natural|samantha|aria|jenny|google|paulina|amelie|xiaoxiao/i.test(v.name)) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+  if (preferred) utter.voice = preferred;
+  return utter;
+}
+
+export function speak(text: string, rate = 0.92, pitch = 1.06) {
   if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = rate;
-    utter.pitch = pitch;
-    utter.volume = 0.95;
-    const voices = window.speechSynthesis.getVoices();
-    const preferred =
-      voices.find((v) => /en-US|en_US/i.test(v.lang) && /natural|samantha|aria|jenny|google/i.test(v.name)) ||
-      voices.find((v) => /^en/i.test(v.lang));
-    if (preferred) utter.voice = preferred;
-    window.speechSynthesis.speak(utter);
+    window.speechSynthesis.speak(makeUtterance(text, 'en-US', rate, pitch));
   } catch {
-    // Gracefully ignore speech errors on unsupported browsers
+    // ignore speech errors
+  }
+}
+
+// Speaks English text AND if Bilingual Immersion is active, speaks the translated word cleanly afterward!
+export function speakBilingual(englishText: string, vocabKey?: string) {
+  if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(makeUtterance(englishText, 'en-US', 0.92, 1.06));
+    if (bilingualLang !== 'none' && vocabKey) {
+      const translated = translateWord(vocabKey, bilingualLang);
+      if (translated) {
+        // Strip pinyin parentheses for clean Mandarin TTS pronunciation
+        const spokenForeign = translated.replace(/\s*\([^)]*\)/g, '');
+        window.speechSynthesis.speak(
+          makeUtterance(spokenForeign, BILINGUAL_META[bilingualLang].bcp47, 0.88, 1.04)
+        );
+      }
+    }
+  } catch {
+    // ignore
   }
 }
 

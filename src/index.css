@@ -82,9 +82,53 @@
   animation: breathe-circle 8s ease-in-out infinite;
 }
 
-/* Subtle paper grain backdrop */
 .paper-bg {
   background-color: #FDF9F0;
   background-image: radial-gradient(rgba(47, 111, 78, 0.045) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* ===== NEURODIVERGENT & ACCESSIBILITY MODES ===== */
+.a11y-reduced-motion *,
+.a11y-reduced-motion *::before,
+.a11y-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+.a11y-calm-palette {
+  filter: saturate(0.62) contrast(0.96);
+}
+
+.a11y-dyslexia-font,
+.a11y-dyslexia-font h1,
+.a11y-dyslexia-font h2,
+.a11y-dyslexia-font h3,
+.a11y-dyslexia-font h4,
+.a11y-dyslexia-font .font-display {
+  font-family: 'Lexend', 'Nunito', Arial, sans-serif !important;
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+  line-height: 1.65;
+}
+
+.a11y-high-contrast .story-card,
+.a11y-high-contrast .tactile-btn {
+  border-color: #1F3528 !important;
+  border-width: 3px !important;
+}
+
+.a11y-high-contrast p,
+.a11y-high-contrast span {
+  color: inherit;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
 }

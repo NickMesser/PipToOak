@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2, Sparkles } from 'lucide-react';
-import { playCelebration, playGentleNudge, playTapPop, speak } from '../../utils/sound';
+import { getBilingualLang, playCelebration, playGentleNudge, playTapPop, speakBilingual, translateWord } from '../../utils/sound';
 
 interface Props {
   onComplete: () => void;
@@ -30,23 +30,25 @@ export const BodyBounceGame: React.FC<Props> = ({ onComplete }) => {
   const [message, setMessage] = useState('Tap any body part on Pip — then touch YOURS!');
 
   const target = PARTS[targetIdx % PARTS.length];
+  const lang = getBilingualLang();
 
   useEffect(() => {
     if (quizMode) {
       const q = `Can you find Pip's ${target.label}? Tap ${target.label}!`;
       setMessage(q);
-      speak(q);
+      speakBilingual(q, target.id);
     }
   }, [quizMode, targetIdx]);
 
   const handleTap = (part: BodyPart) => {
     setActiveId(part.id);
     setTimeout(() => setActiveId(null), 650);
+    const foreign = translateWord(part.id, lang);
 
     if (!quizMode) {
       playTapPop();
-      setMessage(`${part.label}! ${part.cue}`);
-      speak(`${part.label}! ${part.cue}`);
+      setMessage(`${part.label}${foreign ? ` (${foreign})` : ''}! ${part.cue}`);
+      speakBilingual(`${part.label}! ${part.cue}`, part.id);
       setScore((s) => {
         const next = s + 1;
         if (next === 4) {
@@ -60,8 +62,8 @@ export const BodyBounceGame: React.FC<Props> = ({ onComplete }) => {
 
     if (part.id === target.id) {
       playCelebration();
-      setMessage(`Yes! ${part.label}! ${part.cue}`);
-      speak(`Yes! ${part.label}! ${part.cue}`);
+      setMessage(`Yes! ${part.label}${foreign ? ` (${foreign})` : ''}! ${part.cue}`);
+      speakBilingual(`Yes! ${part.label}! ${part.cue}`, part.id);
       setScore((s) => {
         const next = s + 1;
         if (next >= 3) onComplete();
@@ -72,7 +74,7 @@ export const BodyBounceGame: React.FC<Props> = ({ onComplete }) => {
       playGentleNudge();
       const nudge = `That's ${part.label}! Let's tap ${target.label}!`;
       setMessage(nudge);
-      speak(nudge);
+      speakBilingual(nudge, target.id);
     }
   };
 
@@ -110,7 +112,7 @@ export const BodyBounceGame: React.FC<Props> = ({ onComplete }) => {
 
         <button
           type="button"
-          onPointerDown={() => speak(message)}
+          onPointerDown={() => speakBilingual(message, target.id)}
           className="tactile-btn flex items-center gap-2 rounded-2xl bg-[#E9A825]/25 px-4 py-3 text-sm font-bold text-[#1F3528]"
         >
           <Volume2 className="h-5 w-5" /> Say Again

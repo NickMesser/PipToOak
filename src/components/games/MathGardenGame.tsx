@@ -1,41 +1,63 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, Sparkles, RefreshCw, Play } from 'lucide-react';
-import { playCelebration, playGentleNudge, playTapPop, speak } from '../../utils/sound';
+import { playCelebration, playGentleNudge, playTapPop, speakBilingual } from '../../utils/sound';
 
 interface Props {
   variant: string;
   onComplete: () => void;
 }
 
-export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
-  // ---- AGE 2: BIG/SMALL & ONE/MANY ----
-  const A2_ROUNDS = [
-    { prompt: 'Tap the BIG red apple!', left: { emoji: '🍎', size: 'text-7xl', label: 'Big Apple', ok: true }, right: { emoji: '🍎', size: 'text-3xl', label: 'Small Apple', ok: false } },
-    { prompt: 'Tap the basket with MANY berries!', left: { emoji: '🫐', size: 'text-4xl', label: 'One Berry', ok: false }, right: { emoji: '🫐🫐🫐🫐', size: 'text-3xl', label: 'Many Berries', ok: true } },
-    { prompt: 'Tap the SMALL yellow duck!', left: { emoji: '🐥', size: 'text-3xl', label: 'Small Duck', ok: true }, right: { emoji: '🐥', size: 'text-7xl', label: 'Big Duck', ok: false } },
-    { prompt: 'Tap the RED strawberry!', left: { emoji: '🍌', size: 'text-6xl', label: 'Yellow Banana', ok: false }, right: { emoji: '🍓', size: 'text-6xl', label: 'Red Berry', ok: true } },
+// Procedural Age 2 round generator (infinite fresh comparisons!)
+function generateA2Round(seed: number) {
+  const pool = [
+    { prompt: 'Tap the BIG red apple!', vocab: 'apple', left: { emoji: '🍎', size: 'text-7xl', label: 'Big Apple', ok: true }, right: { emoji: '🍎', size: 'text-3xl', label: 'Small Apple', ok: false } },
+    { prompt: 'Tap the basket with MANY berries!', vocab: 'two', left: { emoji: '🫐', size: 'text-4xl', label: 'One Berry', ok: false }, right: { emoji: '🫐🫐🫐🫐', size: 'text-3xl', label: 'Many Berries', ok: true } },
+    { prompt: 'Tap the SMALL yellow duck!', vocab: 'duck', left: { emoji: '🐥', size: 'text-3xl', label: 'Small Duck', ok: true }, right: { emoji: '🐥', size: 'text-7xl', label: 'Big Duck', ok: false } },
+    { prompt: 'Tap the RED strawberry!', vocab: 'apple', left: { emoji: '🍌', size: 'text-6xl', label: 'Yellow Banana', ok: false }, right: { emoji: '🍓', size: 'text-6xl', label: 'Red Berry', ok: true } },
+    { prompt: 'Tap the BIG green frog!', vocab: 'frog', left: { emoji: '🐸', size: 'text-3xl', label: 'Tiny Frog', ok: false }, right: { emoji: '🐸', size: 'text-7xl', label: 'Big Frog', ok: true } },
+    { prompt: 'Tap the BLUEberry!', vocab: 'water', left: { emoji: '🫐', size: 'text-6xl', label: 'Blue Berry', ok: true }, right: { emoji: '🥕', size: 'text-6xl', label: 'Orange Carrot', ok: false } },
   ];
-  const [a2Idx, setA2Idx] = useState(0);
-  const [a2Msg, setA2Msg] = useState(A2_ROUNDS[0].prompt);
+  const pick = pool[seed % pool.length];
+  // Randomly swap sides on odd cycles for true procedural variety
+  if (Math.floor(seed / pool.length) % 2 === 1) {
+    return { ...pick, left: pick.right, right: pick.left };
+  }
+  return pick;
+}
 
-  // ---- AGE 3 & 4: QUICK-PEEK SUBITIZE + PATTERNS ----
+// Procedural Pattern generator (AB for Age 3, AAB / ABC / ABB for Age 4!)
+function generatePattern(isAge4: boolean, seed: number) {
+  const palettes = [
+    ['🍓', '🍌', '🫐'],
+    ['🌿', '🌸', '🍄'],
+    ['🌻', '🍀', '🐝'],
+    ['🍎', '🍐', '🍊'],
+  ];
+  const [a, b, c] = palettes[seed % palettes.length];
+  if (!isAge4) {
+    return { seq: [a, b, a, b, a], answer: b, choices: [a, b, c], rule: 'AB Alternating Pattern' };
+  }
+  const kind = seed % 3;
+  if (kind === 0) return { seq: [a, a, b, a, a], answer: b, choices: [a, b, c], rule: 'AAB Pattern Unit' };
+  if (kind === 1) return { seq: [a, b, c, a, b], answer: c, choices: [a, b, c], rule: 'ABC Pattern Unit' };
+  return { seq: [a, b, b, a, b], answer: b, choices: [a, b, c], rule: 'ABB Pattern Unit' };
+}
+
+export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
+  // ---- AGE 2: PROCEDURAL BIG/SMALL & COLOR ----
+  const [a2Seed, setA2Seed] = useState(0);
+  const a2Round = generateA2Round(a2Seed);
+  const [a2Msg, setA2Msg] = useState(a2Round.prompt);
+
+  // ---- AGE 3 & 4: QUICK-PEEK SUBITIZE + PROCEDURAL PATTERNS ----
   const [peekTab, setPeekTab] = useState<'subitize' | 'pattern'>('subitize');
-  const maxDot = variant === 'age4-dice-aab' ? 4 : 3;
+  const [zpdLevel, setZpdLevel] = useState(1); // Gentle adaptive ZPD level (1-3)
+  const maxDot = variant === 'age4-dice-aab' ? Math.min(5, 3 + zpdLevel) : Math.min(4, 2 + Math.min(1, zpdLevel));
   const [dotCount, setDotCount] = useState(2);
   const [dotsVisible, setDotsVisible] = useState(true);
   const [subMsg, setSubMsg] = useState(`Watch closely! How many berries did your eyes spot? (1–${maxDot})`);
   const [subWins, setSubWins] = useState(0);
-
-  const PATTERNS_A3 = [
-    { seq: ['🍓', '🍌', '🍓', '🍌', '🍓'], answer: '🍌', choices: ['🍓', '🍌', '🫐'], rule: 'AB Pattern (Red, Yellow, Red, Yellow…)' },
-    { seq: ['🌿', '🌸', '🌿', '🌸', '🌿'], answer: '🌸', choices: ['🌿', '🌸', '🍄'], rule: 'AB Pattern (Leaf, Flower, Leaf, Flower…)' },
-  ];
-  const PATTERNS_A4 = [
-    { seq: ['🍓', '🍓', '🍌', '🍓', '🍓'], answer: '🍌', choices: ['🍓', '🍌', '🫐'], rule: 'AAB Pattern (Red, Red, Yellow…)' },
-    { seq: ['🌻', '🍀', '🫐', '🌻', '🍀'], answer: '🫐', choices: ['🌻', '🍀', '🫐'], rule: 'ABC Pattern (Sun, Clover, Berry…)' },
-  ];
-  const patList = variant === 'age4-dice-aab' ? PATTERNS_A4 : PATTERNS_A3;
-  const [patIdx, setPatIdx] = useState(0);
+  const [patSeed, setPatSeed] = useState(0);
   const [patMsg, setPatMsg] = useState('What comes next in our garden caterpillar?');
 
   // ---- AGE 5: FIVE & TEN FRAME ----
@@ -45,12 +67,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
   const [frameMsg, setFrameMsg] = useState('Tap boxes to place 3 red apples in the Five-Frame!');
 
   // ---- AGES 6-7: SPATIAL ARRAY ORCHARD ----
-  const ARRAY_CHALLENGES = [
-    { rows: 2, cols: 4, story: 'Plant 2 rows with 4 berry bushes in each row!' },
-    { rows: 3, cols: 3, story: 'Plant a 3 × 3 square berry patch!' },
-    { rows: 3, cols: 4, story: 'Plant 3 rows with 4 bushes each — how many in total?' },
-  ];
-  const [arrIdx, setArrIdx] = useState(0);
+  const [arrTarget, setArrTarget] = useState({ rows: 2, cols: 4 });
   const [arrRows, setArrRows] = useState(2);
   const [arrCols, setArrCols] = useState(2);
 
@@ -59,6 +76,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
     { targetNum: 1, targetDen: 2, denom: 4, label: 'Order: Shade 1/2 of this 4-slice berry pie! (Equivalent to ?/4)' },
     { targetNum: 3, targetDen: 4, denom: 8, label: 'Order: Shade 3/4 of this 8-slice apple pie! (Equivalent to ?/8)' },
     { targetNum: 1, targetDen: 3, denom: 6, label: 'Order: Shade 1/3 of this 6-slice honey tart! (Equivalent to ?/6)' },
+    { targetNum: 2, targetDen: 3, denom: 6, label: 'Order: Shade 2/3 of this 6-slice peach pie! (Equivalent to ?/6)' },
   ];
   const [fracIdx, setFracIdx] = useState(0);
   const [shadedSlices, setShadedSlices] = useState<boolean[]>(Array(8).fill(false));
@@ -70,11 +88,16 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
   const [trialsBlue, setTrialsBlue] = useState(0);
   const [lastDraw, setLastDraw] = useState<'red' | 'blue' | null>(null);
 
+  // ---- AGES 13-14: COMPOUND INTEREST & INVESTING LAB ----
+  const [monthlySave, setMonthlySave] = useState(50);
+  const [annualRate, setAnnualRate] = useState(7);
+  const [yearsInvest, setYearsInvest] = useState(30);
+
   useEffect(() => {
     if (variant === 'age2-big-small') {
-      speak(A2_ROUNDS[a2Idx % A2_ROUNDS.length].prompt);
+      speakBilingual(a2Round.prompt, a2Round.vocab);
     }
-  }, [variant, a2Idx]);
+  }, [variant, a2Seed]);
 
   const startFlash = () => {
     const next = Math.floor(Math.random() * maxDot) + 1;
@@ -84,29 +107,28 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
     setTimeout(() => {
       setDotsVisible(false);
       setSubMsg('How many berries did you see? Tap the number!');
-    }, 1150);
+    }, Math.max(700, 1250 - zpdLevel * 120));
   };
 
-  // === VARIANT: AGE 2 ===
+  // === VARIANT: AGE 1 & 2 ===
   if (variant === 'age2-big-small') {
-    const round = A2_ROUNDS[a2Idx % A2_ROUNDS.length];
     const pick = (ok: boolean, label: string) => {
       if (ok) {
         playCelebration();
         const msg = `Yay! You found the ${label}!`;
         setA2Msg(msg);
-        speak(msg);
+        speakBilingual(msg, a2Round.vocab);
         onComplete();
         setTimeout(() => {
-          const next = (a2Idx + 1) % A2_ROUNDS.length;
-          setA2Idx(next);
-          setA2Msg(A2_ROUNDS[next].prompt);
+          const next = a2Seed + 1;
+          setA2Seed(next);
+          setA2Msg(generateA2Round(next).prompt);
         }, 1450);
       } else {
         playGentleNudge();
         const msg = `Ooh, that’s ${label}! Try tapping the other one!`;
         setA2Msg(msg);
-        speak(msg);
+        speakBilingual(msg);
       }
     };
 
@@ -116,7 +138,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
           <p className="font-display text-2xl font-bold text-[#1F3528] sm:text-3xl">{a2Msg}</p>
         </div>
         <div className="grid grid-cols-2 gap-5">
-          {[round.left, round.right].map((item, idx) => (
+          {[a2Round.left, a2Round.right].map((item, idx) => (
             <button
               key={idx}
               type="button"
@@ -132,43 +154,49 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
     );
   }
 
-  // === VARIANT: AGE 3 & AGE 4 SUBITIZE + PATTERNS ===
+  // === VARIANT: AGE 3 & AGE 4 SUBITIZE + PROCEDURAL PATTERNS ===
   if (variant === 'age3-subitize-ab' || variant === 'age4-dice-aab') {
-    const curPat = patList[patIdx % patList.length];
+    const curPat = generatePattern(variant === 'age4-dice-aab', patSeed);
     const dicePositions: Record<number, Array<[number, number]>> = {
       1: [[50, 50]],
       2: [[30, 35], [70, 65]],
       3: [[28, 30], [50, 50], [72, 70]],
       4: [[30, 30], [70, 30], [30, 70], [70, 70]],
+      5: [[26, 28], [74, 28], [50, 50], [26, 72], [74, 72]],
     };
 
     return (
       <div className="space-y-5">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onPointerDown={() => {
-              playTapPop();
-              setPeekTab('subitize');
-            }}
-            className={`tactile-btn rounded-2xl px-5 py-3 text-base font-bold ${
-              peekTab === 'subitize' ? 'bg-[#3B82A6] text-white' : 'bg-[#F5EFE1] text-[#1F3528]'
-            }`}
-          >
-            👀 Quick-Peek Subitize (1–{maxDot})
-          </button>
-          <button
-            type="button"
-            onPointerDown={() => {
-              playTapPop();
-              setPeekTab('pattern');
-            }}
-            className={`tactile-btn rounded-2xl px-5 py-3 text-base font-bold ${
-              peekTab === 'pattern' ? 'bg-[#2F6F4E] text-white' : 'bg-[#F5EFE1] text-[#1F3528]'
-            }`}
-          >
-            🐛 Pattern Caterpillar
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onPointerDown={() => {
+                playTapPop();
+                setPeekTab('subitize');
+              }}
+              className={`tactile-btn rounded-2xl px-5 py-3 text-base font-bold ${
+                peekTab === 'subitize' ? 'bg-[#3B82A6] text-white' : 'bg-[#F5EFE1] text-[#1F3528]'
+              }`}
+            >
+              👀 Quick-Peek (1–{maxDot})
+            </button>
+            <button
+              type="button"
+              onPointerDown={() => {
+                playTapPop();
+                setPeekTab('pattern');
+              }}
+              className={`tactile-btn rounded-2xl px-5 py-3 text-base font-bold ${
+                peekTab === 'pattern' ? 'bg-[#2F6F4E] text-white' : 'bg-[#F5EFE1] text-[#1F3528]'
+              }`}
+            >
+              🐛 Infinite Patterns
+            </button>
+          </div>
+          <span className="rounded-full bg-[#EBF5EE] px-3 py-1 text-xs font-extrabold text-[#2F6F4E]">
+            🌱 ZPD Adaptive Level {zpdLevel}
+          </span>
         </div>
 
         {peekTab === 'subitize' ? (
@@ -186,7 +214,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
 
             <div className="relative mx-auto flex h-56 w-56 items-center justify-center rounded-[32px] border-[3px] border-[#BDDCEB] bg-[#FFFDF8] shadow-inner">
               {dotsVisible ? (
-                dicePositions[dotCount].map(([x, y], i) => (
+                (dicePositions[dotCount] || dicePositions[3]).map(([x, y], i) => (
                   <span
                     key={i}
                     style={{ left: `${x}%`, top: `${y}%` }}
@@ -200,7 +228,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
               )}
             </div>
 
-            <div className="flex justify-center gap-4">
+            <div className="flex flex-wrap justify-center gap-3">
               {Array.from({ length: maxDot }, (_, i) => i + 1).map((num) => (
                 <button
                   key={num}
@@ -210,16 +238,19 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
                       playCelebration();
                       setDotsVisible(true);
                       setSubMsg(`Spot on! Your eyes saw ${num} berries instantly!`);
-                      speak(`Yes! ${num} berries!`);
+                      const numWord = ['one', 'two', 'three', 'four'][num - 1];
+                      speakBilingual(`Yes! ${num} berries!`, numWord);
                       setSubWins((w) => {
                         const n = w + 1;
                         if (n >= 2) onComplete();
+                        if (n % 3 === 0) setZpdLevel((z) => Math.min(3, z + 1));
                         return n;
                       });
                     } else {
                       playGentleNudge();
                       setDotsVisible(true);
                       setSubMsg(`Let's peek again together — count them: ${dotCount}!`);
+                      setZpdLevel((z) => Math.max(1, z - 1));
                     }
                   }}
                   className="tactile-btn h-20 w-20 rounded-3xl border-2 border-[#BDDCEB] bg-[#ECF5F9] font-display text-4xl font-bold text-[#1F3528] hover:bg-[#D8EDF7]"
@@ -259,12 +290,12 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
                     if (ch === curPat.answer) {
                       playCelebration();
                       setPatMsg(`Yes! ${ch} completes the pattern unit!`);
-                      speak('Yay! You finished the pattern!');
+                      speakBilingual('Yay! You finished the pattern!');
                       onComplete();
                       setTimeout(() => {
-                        setPatIdx((i) => (i + 1) % patList.length);
-                        setPatMsg('Ready for the next garden pattern?');
-                      }, 1400);
+                        setPatSeed((s) => s + 1);
+                        setPatMsg('Ready for a brand-new garden pattern?');
+                      }, 1350);
                     } else {
                       playGentleNudge();
                       setPatMsg('Say the pattern out loud with your finger to hear what comes next!');
@@ -295,9 +326,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
         const count = next.slice(0, frameSize).filter(Boolean).length;
         if (count === targetNum) {
           playCelebration();
-          setFrameMsg(
-            `Awesome! ${count} apples + ${frameSize - count} empty spaces = ${frameSize}!`
-          );
+          setFrameMsg(`Awesome! ${count} apples + ${frameSize - count} empty spaces = ${frameSize}!`);
           onComplete();
         } else {
           setFrameMsg(`You have ${count} apples. Can you show ${targetNum}?`);
@@ -367,7 +396,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
           ))}
         </div>
 
-        <div className="flex justify-center gap-6 text-center font-display text-lg font-bold">
+        <div className="flex flex-wrap justify-center gap-4 text-center font-display text-lg font-bold">
           <span className="rounded-2xl bg-[#FDF1EB] px-4 py-2 text-[#D96B43]">🍎 {activeFilled} Apples</span>
           <span className="rounded-2xl bg-[#ECF5F9] px-4 py-2 text-[#3B82A6]">⬜ {remaining} Empty</span>
           <span className="rounded-2xl bg-[#EBF5EE] px-4 py-2 text-[#2F6F4E]">
@@ -378,31 +407,39 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
     );
   }
 
-  // === VARIANT: AGES 6-7 SPATIAL ARRAY ORCHARD ===
+  // === VARIANT: AGES 6-7 SPATIAL ARRAY ORCHARD (Procedural!) ===
   if (variant === 'age67-arrays') {
-    const ch = ARRAY_CHALLENGES[arrIdx % ARRAY_CHALLENGES.length];
-    const matched = (arrRows === ch.rows && arrCols === ch.cols) || (arrRows === ch.cols && arrCols === ch.rows);
+    const matched =
+      (arrRows === arrTarget.rows && arrCols === arrTarget.cols) ||
+      (arrRows === arrTarget.cols && arrCols === arrTarget.rows);
+
+    const nextArray = () => {
+      playCelebration();
+      onComplete();
+      setArrTarget({
+        rows: Math.floor(Math.random() * 4) + 2,
+        cols: Math.floor(Math.random() * 4) + 2,
+      });
+    };
 
     return (
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-4">
           <div>
-            <p className="font-display text-xl font-bold text-[#1F3528]">{ch.story}</p>
+            <p className="font-display text-xl font-bold text-[#1F3528]">
+              Plant {arrTarget.rows} rows with {arrTarget.cols} bushes each (total: {arrTarget.rows * arrTarget.cols} bushes)!
+            </p>
             <p className="text-sm text-[#4D6656]">
-              Current patch: <strong>{arrRows} rows × {arrCols} columns = {arrRows * arrCols} bushes</strong>
+              Your patch: <strong>{arrRows} × {arrCols} = {arrRows * arrCols}</strong>
             </p>
           </div>
           {matched && (
             <button
               type="button"
-              onPointerDown={() => {
-                playCelebration();
-                onComplete();
-                setArrIdx((i) => (i + 1) % ARRAY_CHALLENGES.length);
-              }}
+              onPointerDown={nextArray}
               className="tactile-btn inline-flex items-center gap-2 rounded-2xl bg-[#2F6F4E] px-5 py-3 text-sm font-bold text-white"
             >
-              <Sparkles className="h-4 w-4" /> Match! Next Orchard →
+              <Sparkles className="h-4 w-4" /> Match! Fresh Orchard →
             </button>
           )}
         </div>
@@ -418,7 +455,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
                   onPointerDown={() => {
                     playTapPop();
                     setArrRows(n);
-                    if ((n === ch.rows && arrCols === ch.cols) || (n === ch.cols && arrCols === ch.rows)) {
+                    if ((n === arrTarget.rows && arrCols === arrTarget.cols) || (n === arrTarget.cols && arrCols === arrTarget.rows)) {
                       playCelebration();
                       onComplete();
                     }
@@ -443,7 +480,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
                   onPointerDown={() => {
                     playTapPop();
                     setArrCols(n);
-                    if ((arrRows === ch.rows && n === ch.cols) || (arrRows === ch.cols && n === ch.rows)) {
+                    if ((arrRows === arrTarget.rows && n === arrTarget.cols) || (arrRows === arrTarget.cols && n === arrTarget.rows)) {
                       playCelebration();
                       onComplete();
                     }
@@ -489,11 +526,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
       const r = 90;
       const cx = 100;
       const cy = 100;
-      const x1 = cx + r * Math.cos(startAngle);
-      const y1 = cy + r * Math.sin(startAngle);
-      const x2 = cx + r * Math.cos(endAngle);
-      const y2 = cy + r * Math.sin(endAngle);
-      return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+      return `M ${cx} ${cy} L ${cx + r * Math.cos(startAngle)} ${cy + r * Math.sin(startAngle)} A ${r} ${r} 0 0 1 ${cx + r * Math.cos(endAngle)} ${cy + r * Math.sin(endAngle)} Z`;
     };
 
     return (
@@ -516,7 +549,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
               }}
               className="tactile-btn rounded-2xl bg-[#2F6F4E] px-5 py-3 text-sm font-bold text-white"
             >
-              🎉 Exact Match ({activeCount}/{ch.denom} = {ch.targetNum}/{ch.targetDen})! Next Pie →
+              🎉 Exact ({activeCount}/{ch.denom} = {ch.targetNum}/{ch.targetDen})! Next Pie →
             </button>
           )}
         </div>
@@ -551,11 +584,155 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
           <div className="max-w-xs space-y-2 rounded-3xl border-2 border-[#E4D9C0] bg-[#FDF5E6] p-5">
             <h5 className="font-display text-lg font-bold text-[#1F3528]">🥧 Kitchen Scaling Tip</h5>
             <p className="text-sm text-[#455F4F]">
-              Tap individual slices to add berry filling! Notice how cutting a pie into twice as many slices means you need twice as many pieces to cover the exact same share!
+              Tap slices to add berry filling! Notice how cutting a pie into twice as many pieces means you shade twice as many slices for the same portion!
             </p>
-            <p className="text-sm font-bold text-[#C7821B]">
-              Target Fraction: {ch.targetNum}/{ch.targetDen}
-            </p>
+            <p className="text-sm font-bold text-[#C7821B]">Target Fraction: {ch.targetNum}/{ch.targetDen}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // === VARIANT: AGES 13-14 COMPOUND INTEREST & INVESTING LAB ===
+  if (variant === 'age1314-compounding') {
+    const r = annualRate / 100 / 12;
+    const months = yearsInvest * 12;
+    const earlyBalance = r > 0 ? Math.round(monthlySave * ((Math.pow(1 + r, months) - 1) / r)) : monthlySave * months;
+    const totalContributed = monthlySave * months;
+    const interestEarned = earlyBalance - totalContributed;
+
+    // Compare starting 10 years later!
+    const lateYears = Math.max(1, yearsInvest - 10);
+    const lateMonths = lateYears * 12;
+    const lateBalance = r > 0 ? Math.round(monthlySave * ((Math.pow(1 + r, lateMonths) - 1) / r)) : monthlySave * lateMonths;
+
+    // Build SVG curve points
+    const points = Array.from({ length: yearsInvest + 1 }, (_, yr) => {
+      const m = yr * 12;
+      const val = r > 0 ? monthlySave * ((Math.pow(1 + r, m) - 1) / r) : monthlySave * m;
+      return { yr, val, contrib: monthlySave * m };
+    });
+    const maxVal = Math.max(1000, earlyBalance);
+    const toSvg = (yr: number, val: number) => {
+      const x = 35 + (yr / Math.max(1, yearsInvest)) * 340;
+      const y = 165 - (val / maxVal) * 140;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    };
+
+    return (
+      <div className="space-y-5">
+        <div className="rounded-3xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-5">
+          <h4 className="font-display text-xl font-bold text-[#1F3528]">
+            📈 Exponential Compounding Lab — Why Starting Early Wins!
+          </h4>
+          <p className="text-sm text-[#4D6656]">
+            Explore how time turns modest monthly savings into dramatic exponential growth (Jump$tart Grade 8 Standard).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="space-y-4 rounded-3xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-5">
+            <div>
+              <div className="flex justify-between text-sm font-bold">
+                <span>Monthly Savings</span>
+                <span className="text-[#2F6F4E]">${monthlySave} / month</span>
+              </div>
+              <input
+                type="range"
+                min={20}
+                max={300}
+                step={10}
+                value={monthlySave}
+                onChange={(e) => {
+                  setMonthlySave(Number(e.target.value));
+                  onComplete();
+                }}
+                className="mt-1 w-full accent-[#2F6F4E]"
+              />
+            </div>
+            <div>
+              <div className="flex justify-between text-sm font-bold">
+                <span>Average Annual Return</span>
+                <span className="text-[#3B82A6]">{annualRate}% / year</span>
+              </div>
+              <input
+                type="range"
+                min={2}
+                max={10}
+                value={annualRate}
+                onChange={(e) => {
+                  setAnnualRate(Number(e.target.value));
+                  onComplete();
+                }}
+                className="mt-1 w-full accent-[#3B82A6]"
+              />
+            </div>
+            <div>
+              <div className="flex justify-between text-sm font-bold">
+                <span>Time Horizon</span>
+                <span className="text-[#D96B43]">{yearsInvest} years</span>
+              </div>
+              <input
+                type="range"
+                min={10}
+                max={45}
+                value={yearsInvest}
+                onChange={(e) => {
+                  setYearsInvest(Number(e.target.value));
+                  onComplete();
+                }}
+                className="mt-1 w-full accent-[#D96B43]"
+              />
+            </div>
+
+            <div className="rounded-2xl bg-[#FDF5E6] p-3.5 text-xs font-bold text-[#4A3F2D]">
+              ⚡ <strong>The Cost of Waiting 10 Years:</strong> Starting now grows to{' '}
+              <span className="text-[#2F6F4E]">${earlyBalance.toLocaleString()}</span>. Waiting 10 years leaves only{' '}
+              <span className="text-[#D96B43]">${lateBalance.toLocaleString()}</span>!
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-3xl border-2 border-[#B9DCC4] bg-[#EBF5EE] p-5">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-2xl bg-white p-2.5">
+                <p className="text-[10px] font-extrabold uppercase text-[#5C7365]">You Saved</p>
+                <p className="font-display text-lg font-bold text-[#3B82A6]">${totalContributed.toLocaleString()}</p>
+              </div>
+              <div className="rounded-2xl bg-white p-2.5">
+                <p className="text-[10px] font-extrabold uppercase text-[#5C7365]">Growth Earned</p>
+                <p className="font-display text-lg font-bold text-[#D96B43]">+${interestEarned.toLocaleString()}</p>
+              </div>
+              <div className="rounded-2xl bg-[#2F6F4E] p-2.5 text-white">
+                <p className="text-[10px] font-extrabold uppercase opacity-80">Total Value</p>
+                <p className="font-display text-lg font-bold">${earlyBalance.toLocaleString()}</p>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 400 185" className="w-full rounded-2xl bg-[#FFFDF8] p-2">
+              <line x1="35" y1="165" x2="375" y2="165" stroke="#CBBFA4" strokeWidth="2" />
+              <line x1="35" y1="20" x2="35" y2="165" stroke="#CBBFA4" strokeWidth="2" />
+              {/* Linear contributions line */}
+              <polyline
+                fill="none"
+                stroke="#3B82A6"
+                strokeWidth="2.5"
+                strokeDasharray="5 4"
+                points={points.map((p) => toSvg(p.yr, p.contrib)).join(' ')}
+              />
+              {/* Exponential compounded curve */}
+              <polyline
+                fill="none"
+                stroke="#2F6F4E"
+                strokeWidth="4"
+                points={points.map((p) => toSvg(p.yr, p.val)).join(' ')}
+              />
+              <text x="44" y="34" className="fill-[#2F6F4E] text-[10px] font-bold">
+                — Compounded Total (${earlyBalance.toLocaleString()})
+              </text>
+              <text x="44" y="49" className="fill-[#3B82A6] text-[10px] font-bold">
+                -- Cash Deposited (${totalContributed.toLocaleString()})
+              </text>
+            </svg>
           </div>
         </div>
       </div>
@@ -695,9 +872,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm font-bold">
               <span>Total Draws: {totalTrials}</span>
-              {lastDraw && (
-                <span>Last Pick: {lastDraw === 'red' ? '🔴 Red' : '🔵 Blue'}</span>
-              )}
+              {lastDraw && <span>Last Pick: {lastDraw === 'red' ? '🔴 Red' : '🔵 Blue'}</span>}
             </div>
             <div>
               <div className="mb-1 flex justify-between text-xs font-bold">
@@ -705,10 +880,7 @@ export const MathGardenGame: React.FC<Props> = ({ variant, onComplete }) => {
                 <span>Observed Red: {empRedPct}% ({trialsRed}/{totalTrials})</span>
               </div>
               <div className="h-5 overflow-hidden rounded-full bg-[#DCEBF3]">
-                <div
-                  style={{ width: `${empRedPct}%` }}
-                  className="h-full bg-[#D96B43] transition-all duration-300"
-                />
+                <div style={{ width: `${empRedPct}%` }} className="h-full bg-[#D96B43] transition-all duration-300" />
               </div>
             </div>
             <p className="text-xs text-[#4D6656]">

@@ -8,6 +8,36 @@ interface Props {
 }
 
 export const BrainBossGame: React.FC<Props> = ({ variant, onComplete }) => {
+  // === AGE 2 LATE (30-36m): TWO-STEP HELPER QUEST (CDC 30m!) ===
+  const TWO_STEPS = [
+    { prompt: 'Step 1: Tap the RED APPLE 🍎, then Step 2: Tap the BASKET 🧺!', seq: ['🍎', '🧺'] },
+    { prompt: 'Step 1: Tap the YELLOW DUCK 🦆, then Step 2: Tap the WATER 💧!', seq: ['🦆', '💧'] },
+    { prompt: 'Step 1: Tap the BLUE SOCK 🧦, then Step 2: Tap the HAMPER 🧺!', seq: ['🧦', '🧺'] },
+  ];
+  const [tsIdx, setTsIdx] = useState(0);
+  const [tsStep, setTsStep] = useState(0);
+  const [tsMsg, setTsMsg] = useState(TWO_STEPS[0].prompt);
+
+  // === AGES 13-14: DEEP-WORK & SPACED-RECALL ARCHITECT ===
+  const STUDY_CASES = [
+    {
+      q: 'You have a Biology exam in 7 days. Research (Dunlosky meta-analysis) shows which plan produces ~2× stronger retention?',
+      choices: [
+        { label: 'Three 20-min Active Recall + Spaced-Repetition sessions (Days 1, 3, 6) with phone in another room', ok: true, why: 'Spot on! Retrieving from memory + spacing over days forces deep synaptic consolidation!' },
+        { label: 'Re-reading and highlighting the chapter 4 times straight the night before while checking texts', ok: false, why: 'Passive re-reading creates an "illusion of fluency" while multitasking splits working memory!' },
+      ],
+    },
+    {
+      q: 'You feel overwhelmed starting a big 2-week history project. What unlocks momentum fastest?',
+      choices: [
+        { label: 'Wait until the night before for "adrenaline motivation"', ok: false, why: 'Stress spikes narrow creativity and sabotage sleep consolidation!' },
+        { label: 'Shrink Step 1 to a tiny 5-minute action (open doc + list 3 questions) & set a 20-min timer', ok: true, why: 'Yes! Lowering activation energy bypasses procrastination cleanly.' },
+      ],
+    },
+  ];
+  const [studyIdx, setStudyIdx] = useState(0);
+  const [studyMsg, setStudyMsg] = useState('Choose the neuroscience-backed study strategy:');
+
   // === AGE 2: FREEZE DANCE ===
   const [freezeState, setFreezeState] = useState<'go' | 'freeze'>('go');
   const [drumHits, setDrumHits] = useState(0);
@@ -111,6 +141,93 @@ export const BrainBossGame: React.FC<Props> = ({ variant, onComplete }) => {
       if (freezeTimer.current) window.clearInterval(freezeTimer.current);
     };
   }, [variant, freezeActive]);
+
+  // --- AGE 2 LATE (30-36m): TWO-STEP HELPER QUEST ---
+  if (variant === 'age2-late-twostep') {
+    const cur = TWO_STEPS[tsIdx % TWO_STEPS.length];
+    const items = ['🍎', '🧺', '🦆', '💧', '🧦', '⭐'];
+    return (
+      <div className="space-y-5 text-center">
+        <div className="rounded-3xl border-2 border-[#E4D9C0] bg-[#FFFDF8] p-5">
+          <span className="rounded-full bg-[#EBF5EE] px-3 py-1 text-xs font-extrabold text-[#2F6F4E]">
+            Step {tsStep + 1} of 2
+          </span>
+          <p className="mt-2 font-display text-2xl font-bold text-[#1F3528]">{tsMsg}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-4">
+          {items.map((icon) => (
+            <button
+              key={icon}
+              type="button"
+              onPointerDown={() => {
+                if (icon === cur.seq[tsStep]) {
+                  if (tsStep === 0) {
+                    playTapPop();
+                    setTsStep(1);
+                    setTsMsg(`Great Step 1 (${icon})! Now tap Step 2: ${cur.seq[1]}!`);
+                    speak(`Great! Now tap the next one!`);
+                  } else {
+                    playCelebration();
+                    setTsMsg(`🎉 Woohoo! You followed BOTH steps (${cur.seq[0]} → ${cur.seq[1]})!`);
+                    speak('Yay! You did both steps!');
+                    onComplete();
+                    setTimeout(() => {
+                      const next = (tsIdx + 1) % TWO_STEPS.length;
+                      setTsIdx(next);
+                      setTsStep(0);
+                      setTsMsg(TWO_STEPS[next].prompt);
+                    }, 1500);
+                  }
+                } else {
+                  playGentleNudge();
+                  setTsMsg(`Look gently for ${cur.seq[tsStep]} first!`);
+                }
+              }}
+              className="story-card story-card-interactive py-7 text-5xl rounded-3xl"
+            >
+              {icon}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // --- AGES 13-14: DEEP-WORK & SPACED-RECALL ARCHITECT ---
+  if (variant === 'age1314-study') {
+    const sc = STUDY_CASES[studyIdx % STUDY_CASES.length];
+    return (
+      <div className="space-y-5">
+        <div className="rounded-3xl border-2 border-[#D1C3E8] bg-[#F3EFFA] p-6">
+          <p className="text-xs font-extrabold uppercase text-[#7357A0]">🧠 Cognitive Science Study Lab</p>
+          <h4 className="mt-2 font-display text-2xl font-bold text-[#1F3528]">{sc.q}</h4>
+          <p className="mt-2 text-sm font-bold text-[#4D6656]">{studyMsg}</p>
+        </div>
+        <div className="space-y-3">
+          {sc.choices.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              onPointerDown={() => {
+                if (c.ok) {
+                  playCelebration();
+                  setStudyMsg(`✅ ${c.why}`);
+                  onComplete();
+                  setTimeout(() => setStudyIdx((i) => (i + 1) % STUDY_CASES.length), 2200);
+                } else {
+                  playGentleNudge();
+                  setStudyMsg(`💡 ${c.why}`);
+                }
+              }}
+              className="story-card story-card-interactive w-full rounded-2xl p-5 text-left font-bold text-[#1F3528]"
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   // --- AGE 2: FREEZE DANCE ---
   if (variant === 'age2-freeze') {

@@ -1,47 +1,43 @@
-# PipToOak — Whole-Child Play, Milestones & Real-Life Skills (Ages 2–12)
+# PipToOak — Whole-Child Play, Milestones & Real-Life Skills (Ages 1–14)
 
-> *From tiny pip to mighty oak:* an unbiased, research-backed developmental learning web app spanning **Age 2 through Age 12**, combining 60 genuinely playable interactive games, 24+ companion real-world off-screen quests, granular developmental milestone checklists, and transparent peer-reviewed science.
+> *From tiny seed to deep-rooted oak:* an unbiased, research-backed, offline-first PWA spanning **Age 1 (12–24m) through Ages 13–14** across **10 fine-grained developmental stages** and **8 balanced whole-child domains**.
 
 ![Pip Mascot](public/images/pip-mascot.jpg)
 
-## Why PipToOak?
+## What’s Inside PipToOak v2.0
 
-Most children's learning apps push narrow rote memorization, hyper-stimulating cartoon flashing, or manipulative point/loot-box streaks. **PipToOak** synthesizes **12+ gold-standard developmental and educational research frameworks** equally across **8 balanced whole-child domains**:
+- **10 Granular Developmental Stages (Ages 1 → 14):**
+  - **Age 1 (12–24m)**, **24–30m (Early Age 2)**, **30–36m (Late Age 2 — CDC 30-month surge!)**, **Age 3**, **Age 4**, **Age 5**, **Ages 6–7**, **Ages 8–9**, **Ages 10–12**, and **Ages 13–14**.
+- **84+ Genuinely Playable Interactive Games across 13 Engines:**
+  - **Living Interactive Storybook Meadow** (zero dead UI—tap every cloud, bear, duck, apple, tree, block, bird & daisy!)
+  - **Touch Finger-Trace Canvas Studio** (circles, waves, zigzags & Letter P pre-writing!)
+  - **60fps HTML5 Canvas Ramp & Friction Physics + Buoyancy Splash Tank**
+  - **Procedural & ZPD-Adaptive Math Garden** (Big/Small → Quick-Peek Subitizing → Infinite AB/AAB/ABC/ABB Patterns → 5/10-Frames → Arrays → Fractions → Monte Carlo Probability → **30-Year Compound Interest Simulator**!)
+  - **Executive Function Brain Boss**, **Story Loom & Logical Fallacies**, **Heart Garden SEL & Boundaries**, **Practical Life & First-Aid**, **Pentatonic & Polyphonic Music Atelier**, **Spatial Rotation & Eco-Park Blueprints**, and **Wiggle, Compass, Clock & Map Scale Explorer**.
+- **Screen-to-World Superpowers:**
+  - **Today’s 15-Min Balanced Plate** (auto-balances least-explored domain: 1 calm game + 1 off-screen quest + 1 bedtime prompt)
+  - **Living Growing Oak Tree** (intrinsic botanical growth across all 8 domains—zero manipulative XP or streak shame!)
+  - **Screen-Free Audio Mode** (hands-free voice games with Pocket Dim Mode for car rides, bath & dinner prep!)
+  - **One-Click Printable Companion Kits & Pediatrician Well-Child Summary PDF** (Routine Cards, Montessori Chore Chart, Spend/Save/Give Labels, Backyard Nature Hunt, Spatial Tangrams & Personalized Milestone/Journal Export)
+- **Family-First, COPPA-Safe, Accessible & Offline PWA:**
+  - **Multi-Child Profiles** with Birthdate → Auto-Stage matching + **"Firsts" Memory Journal**
+  - **Grandparent / Preschool Co-Op Weekly Focus Share** + **Local JSON Backup/Restore**
+  - **Bilingual Immersion Mode** (English + Spanish, French, or Mandarin)
+  - **Neurodivergent & Sensory Controls** (Reduced Motion, Low-Stimulation Palette, Lexend Dyslexia Typography, High Contrast, 2–7s Auditory Wait Buffer)
+  - **Installable Offline-First PWA** (`manifest.webmanifest` + `sw.js` Service Worker caching all assets for airplane-mode tablet use!)
 
-1. **Language, Voice & Stories** — Whitehurst Dialogic Reading (PEER/CROWD), Science of Reading & Scarborough's Reading Rope
-2. **Numbers, Patterns & Spatial Logic** — Clements & Sarama Math Learning Trajectories & Uttal et al. (2013) Spatial Meta-Analysis
-3. **Nature, Science & Curiosity** — Gopnik/Sobel Causal Reasoning & NGSS Three-Dimensional Inquiry
-4. **Hearts, Feelings & Friends (SEL)** — CASEL 5 Competencies & Parten Social Play Stages
-5. **Brain Boss & Focus** — Harvard Center on the Developing Child Executive Function Framework
-6. **Real-Life Skills & Independence** — Montessori Practical Life, Jump$tart Financial Standards, C3 Civics, Cooking, Safety, Time & First Aid
-7. **Music, Rhythm & Making** — Patel's OPERA Music-Language Hypothesis, Froebel & Reggio Emilia
-8. **Body, Senses & Maps** — Pediatric OT Midline/Proprioception Integration & Finnish Play-Based ECEC
+## Deep Research Curriculum Blueprint
+Read the complete citation-backed developmental synthesis at [docs/DEEP_RESEARCH_CURRICULUM.md](docs/DEEP_RESEARCH_CURRICULUM.md).
 
-## Toddler-First Age 2 Ergonomics (24–36 Months)
-- **Zero-lag `onPointerDown` touch targets** (oversized cards with generous negative space)
-- **Spoken Web Speech API guidance + warm Web Audio pentatonic chimes** (zero harsh buzzers)
-- **AAP Co-Play Prompts** right inside every game to bridge the toddler 2D "video deficit"
-- **Toddler Lock** (hold-to-exit parent gate) + gentle **15-minute AAP calm pacing check-in**
-- **1:1 Off-Screen Real-World Quests** connecting digital play immediately to kitchen, living room, storybook, and outdoor exploration
-
-## Deep Research Documentation
-See [docs/DEEP_RESEARCH_CURRICULUM.md](docs/DEEP_RESEARCH_CURRICULUM.md) for the full citation-backed developmental synthesis and Age 2 → Age 12 matrix.
-
-## Local Development
+## Run Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build for production:
+Build production offline bundle:
 
 ```bash
 npm run build
 ```
-
-## Verified Domain Availability (Checked via Official RDAP & DNS)
-- `piptooak.com` — Available
-- `piptooak.app` — Available
-- `piptooak.org` — Available
-- `github.com/piptooak` — Available

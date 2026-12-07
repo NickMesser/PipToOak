@@ -3,6 +3,7 @@ import { X, BookOpen, Home, Sparkles, MessageCircleHeart, ChevronDown, ChevronUp
 import { ActivityItem } from '../../types';
 import { DOMAIN_MAP } from '../../data/domains';
 import { stopSpeaking } from '../../utils/sound';
+import { LivingBookCanvas } from './LivingBookCanvas';
 import { ToddlerMeadowGame } from './ToddlerMeadowGame';
 import { TwoWordStoryGame } from './TwoWordStoryGame';
 import { BodyBounceGame } from './BodyBounceGame';
@@ -65,6 +66,8 @@ export const GameStageModal: React.FC<Props> = ({ activity, toddlerLock, onClose
 
   const renderEngine = () => {
     switch (activity.engine) {
+      case 'living-book':
+        return <LivingBookCanvas variant={activity.variant} onComplete={handleCompleted} />;
       case 'toddler-meadow':
         return <ToddlerMeadowGame onComplete={handleCompleted} />;
       case 'two-word-story':

@@ -2,32 +2,102 @@ import { AgeGroupProfile } from '../types';
 
 export const AGE_GROUPS: AgeGroupProfile[] = [
   {
-    id: 'age-2',
-    label: 'Age 2',
-    shortLabel: '2 yrs',
+    id: 'age-1',
+    label: 'Age 1',
+    shortLabel: '12–24m',
+    stageTitle: 'The Sprouting Seed',
+    monthsOrGrades: '12–24 Months (Early Toddler)',
+    heroImage: '/images/world-age2.jpg',
+    accentColor: '#6B9B7B',
+    developmentalSummary:
+      'First steps, first words, joyful pointing to share wonder ("joint attention"), imitating daily chores, and discovering that tapping or rolling objects creates predictable magic.',
+    brainFocus:
+      'Joint attention & pointing, first 3–15 spoken words, imitating adult gestures & sounds, object permanence (peekaboo!), simple cause-and-effect, and emerging walking & stacking.',
+    aapGuidance:
+      'AAP 12–24m Standard: Minimize screens overall; when exploring a calm picture-book app together, keep it strictly co-viewed, slow-paced (3–5 min), and immediately mirror every word and gesture face-to-face.',
+    bedtimePrompts: [
+      'Point to 3 pictures in a board book tonight and pause warmly for your child to point or babble back!',
+      'Name 2 body parts gently during pajamas: "Where is your cozy belly? Where are your little toes?"',
+      'Wave night-night to one favorite object in the room ("Night-night lamp! Night-night bear!").',
+    ],
+    pedagogySynthesis: [
+      'CDC 15m & 18m Milestones',
+      'Joint Attention & Serve-and-Return (Harvard)',
+      'Montessori Infant/Toddler Movement',
+      'AAP Co-Viewing First Standard',
+    ],
+    whatHelpsExcel: [
+      'Follow your child’s pointing finger immediately ("Serve and Return")—naming what they notice wires language fastest.',
+      'Play peekaboo, drop-and-roll, and simple stacking with real wooden cups to build object permanence and cause-effect.',
+      'Sing slow, repetitive fingerplays (*Pat-a-Cake*, *Itsy Bitsy Spider*) to pair rhythm with fine-motor hand imitation.',
+    ],
+    milestones: [
+      {
+        id: 'm-15-lang-1',
+        subStage: '15 Months',
+        domain: 'language',
+        statement: 'Points to show you something interesting, tries 1–2 words beyond mama/dada, and follows a simple direction with gesture.',
+        source: 'CDC Learn the Signs (15m)',
+        practiceTip: 'Tap Living Storybook Meadow together and point at the real bear or duck when they react!',
+      },
+      {
+        id: 'm-18-sel-1',
+        subStage: '18 Months',
+        domain: 'sel',
+        statement: 'Moves away from you while checking back, helps dress by pushing arm through sleeve, and imitates chores like sweeping.',
+        source: 'CDC Learn the Signs (18m)',
+        practiceTip: 'Hand them a tiny damp washcloth to wipe their high-chair tray right beside you.',
+      },
+      {
+        id: 'm-18-cog-1',
+        subStage: '18 Months',
+        domain: 'science',
+        statement: 'Copies everyday object use (phone to ear, stirring bowl) and delights in simple cause-and-effect switches.',
+        source: 'CDC Learn the Signs (18m)',
+        practiceTip: 'Play Gentle Peekaboo & Cause Board with big single-tap celebrations.',
+      },
+      {
+        id: 'm-18-motor-1',
+        subStage: '18 Months',
+        domain: 'motor',
+        statement: 'Walks independently, climbs onto low furniture, drinks from an open cup with spills, and stacks 2+ blocks.',
+        source: 'CDC Learn the Signs (18m)',
+        practiceTip: 'Practice gentle Animal Wiggles and soft cushion stepping together.',
+      },
+    ],
+  },
+  {
+    id: 'age-2-early',
+    label: '24–30m',
+    shortLabel: '24–30m',
     stageTitle: 'The Little Pip',
-    monthsOrGrades: '24–36 Months (Toddlerhood)',
+    monthsOrGrades: '24–30 Months (Early Age 2)',
     heroImage: '/images/world-age2.jpg',
     accentColor: '#2F6F4E',
     isCurrentChildDefault: true,
     developmentalSummary:
-      'An astonishing explosion of language, physical independence, cause-and-effect curiosity, and Montessori "Sensitive Periods" for Order and Refined Movement. Two-year-olds learn best through warm back-and-forth conversation, tactile real-world helping, gentle rhythm, and slow-paced co-play with a loving adult.',
+      'The thrilling onset of two-word sentences ("More milk!", "Bear jump!"), pointing to pictures and body parts, noticing when others feel upset, Montessori’s Sensitive Period for Order, and joyous cause-and-effect curiosity.',
     brainFocus:
-      'Vocabulary spurt (2-word pairs → 50+ words by 30m), deterministic cause-and-effect, coregulated emotional labeling, pre-subitizing (one vs. many, big vs. small), bilateral hand use, and early stop-and-go inhibition.',
+      '2-word combinations, pointing to book items & body parts, deterministic cause-and-effect, coregulated emotions, pre-subitizing (big/small, one/many), bilateral hand use, and early stop-and-go inhibition.',
     aapGuidance:
-      'AAP Toddler Standard: Always co-play together (talk aloud about what you tap to bridge the 2D "video deficit"), keep sessions brief (10–15 min gentle chunks), avoid flashing/autoplay apps, and immediately bridge play into real hands-on objects.',
+      'AAP Toddler Standard: Always co-play together (narrate & expand words to bridge the 2D "video deficit"), keep sessions calm and brief (10–15 min max), and transfer every concept right into real kitchen/home play.',
+    bedtimePrompts: [
+      'Expand one 2-word phrase tonight: when your toddler says "Bear sleep!", add "Yes, the cozy brown bear sleeps in his warm bed!"',
+      'Ask gently: "What made you laugh today? Show me your big happy smile!"',
+      'Let your child turn every board-book page one by one and point to "Where is the moon?"',
+    ],
     pedagogySynthesis: [
-      'CDC 24m & 30m Milestones (75% benchmark)',
+      'CDC 24-Month Milestones (75% benchmark)',
       'Montessori Sensitive Periods (Order & Movement)',
       'Whitehurst Dialogic Reading (PEER/CROWD)',
       'Harvard Stop-and-Go Executive Function',
       'AAP Interactive Co-Viewing Standard',
     ],
     whatHelpsExcel: [
-      'Narrate and expand your child’s words: Child says "Duck!" → You reply "Yes, a fuzzy yellow duck splashing!" (Whitehurst PEER).',
-      'Invite them into real routines: washing potatoes, tossing laundry in the hamper, wiping small spills (Montessori Practical Life).',
-      'Play short Stop-and-Go freeze games and rhythm songs to wire the prefrontal cortex’s early impulse control.',
-      'Give oversized, forgiving touch interactions paired with immediate real-world movement (jumping, pointing, reaching across the body).',
+      'Use Whitehurst PEER expansion—every time your child names an object, echo it warmly plus 2 descriptive words.',
+      'Invite real helping: rinsing apples in a bowl, tossing socks into the hamper, wiping tiny water spills.',
+      'Play short Stop-and-Go freeze songs and pentatonic rhythm tapping to wire early impulse brakes.',
+      'Use rich spatial words naturally ("big/small", "inside", "on top")—Uttal research proves early spatial language boosts later STEM.',
     ],
     milestones: [
       {
@@ -36,15 +106,15 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'language',
         statement: 'Points to things in a book when asked ("Where is the bear?") and says at least two words together ("more milk").',
         source: 'CDC Learn the Signs (24m)',
-        practiceTip: 'Use Peekaboo Sound Meadow in "Find & Point" mode, then ask the same question with a real picture book.',
+        practiceTip: 'Play Peekaboo Sound Meadow & Living Storybook Meadow in "Find & Point" mode.',
       },
       {
         id: 'm-24-lang-2',
         subStage: '24 Months',
         domain: 'language',
-        statement: 'Points to at least two body parts when asked and uses gestures like nodding or blowing a kiss.',
+        statement: 'Points to at least two body parts when asked and uses gestures like nodding yes or blowing a kiss.',
         source: 'CDC Learn the Signs (24m)',
-        practiceTip: 'Play Body Parts Bounce together and tap the same body part on yourself and your child!',
+        practiceTip: 'Play Body Parts Bounce together and touch each body part on yourself and your child!',
       },
       {
         id: 'm-24-sel-1',
@@ -52,31 +122,73 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'sel',
         statement: 'Notices when others are hurt or upset (pauses or looks sad) and looks at your face to read new situations.',
         source: 'CDC Learn the Signs (24m)',
-        practiceTip: 'Name emotions warmly during Heart Garden ("Oh, Bear looks sad—let’s give a gentle pat").',
+        practiceTip: 'Practice Cozy Faces & Dandelion Belly Breathing during calm daytime moments.',
       },
       {
         id: 'm-24-cog-1',
         subStage: '24 Months',
         domain: 'science',
-        statement: 'Uses switches, knobs, or buttons on toys and plays with two toys together (putting food on a plate).',
+        statement: 'Holds an object in one hand while using the other (taking a lid off), uses switches/knobs, and plays with 2 toys together.',
         source: 'CDC Learn the Signs (24m)',
-        practiceTip: 'Explore Cause & Splash Discovery Board to delight in clear cause-and-effect reactions.',
+        practiceTip: 'Explore Cause & Splash Board, then let them twist real jar lids or water bottles!',
       },
       {
         id: 'm-24-motor-1',
         subStage: '24 Months',
         domain: 'motor',
-        statement: 'Kicks a ball forward, runs, walks up a few stairs, and eats with a spoon.',
+        statement: 'Kicks a ball forward, runs, walks up a few stairs with or without help, and eats with a spoon.',
         source: 'CDC Learn the Signs (24m)',
-        practiceTip: 'Spin Wiggle & Roar together for joyful whole-body movement between seated moments.',
+        practiceTip: 'Spin Wiggle & Roar Animal Spinner between seated activities.',
       },
+      {
+        id: 'm-24-math-1',
+        subStage: '24–30 Months',
+        domain: 'math',
+        statement: 'Intuitively compares big vs. small, one vs. many, and matches identical wooden shapes.',
+        source: 'Clements & Sarama Trajectories',
+        practiceTip: 'Play Big & Small Berry Basket and Wooden Shape Nesting.',
+      },
+    ],
+  },
+  {
+    id: 'age-2-late',
+    label: '30–36m',
+    shortLabel: '30–36m',
+    stageTitle: 'The Curious Pip',
+    monthsOrGrades: '30–36 Months (Late Age 2)',
+    heroImage: '/images/world-age3.jpg',
+    accentColor: '#4E825D',
+    developmentalSummary:
+      'A dedicated CDC 30-month surge! Vocabulary jumps past ~50 words with noun+verb phrases and pronouns ("I, me, we"), two-step instructions click, first color knowledge appears, symbolic pretend play blooms, and both feet leap off the ground!',
+    brainFocus:
+      '~50+ spoken words & pronouns (I/me/we), following 2-step directions, knowing ≥1 color, pretend symbolic play, twisting lids/doorknobs, jumping with both feet, and early finger tracing.',
+    aapGuidance:
+      'The AAP recommends a formal 30-month developmental checkup! Pair playful interactive co-play with 2-step real routines ("Put the book down and grab your shoes") and abundant pretend play.',
+    bedtimePrompts: [
+      'Give a playful 2-step bedtime quest: "Hug Teddy and tuck him under the blanket!"',
+      'Ask a completion prompt from a familiar book ("Goodnight stars, goodnight…") and wait 5 seconds!',
+      'Pretend a banana or block is a tiny boat or telephone—symbolic play builds abstract reasoning!',
+    ],
+    pedagogySynthesis: [
+      'CDC Newly Added 30-Month Milestones',
+      'AAP 30-Month Well-Child Screening Readiness',
+      'Montessori Practical Life Routines',
+      'Pediatric OT Two-Foot Jump & Page Turning',
+    ],
+    whatHelpsExcel: [
+      'Practice playful 2-step instructions in everyday life ("Toss the sock in the hamper and clap your hands!").',
+      'Model pronouns naturally ("I am pouring water, now WE stir together!").',
+      'Celebrate pretend play where one object stands for another (a wooden block becomes a sandwich for Bear).',
+      'Offer big forgiving finger-tracing curves and real knob/lid twisting to build tripod-grasp strength.',
+    ],
+    milestones: [
       {
         id: 'm-30-lang-1',
         subStage: '30 Months',
         domain: 'language',
-        statement: 'Says around 50 words, combines noun + action ("Doggie run"), and uses "I", "me", or "we".',
+        statement: 'Says around 50 words, combines noun + action ("Doggie run"), names pictures when asked, and uses "I", "me", or "we".',
         source: 'CDC Learn the Signs (30m)',
-        practiceTip: 'Build silly animal + action scenes in Two-Word Story Maker and repeat them with playful voice.',
+        practiceTip: 'Build silly sentences in Two-Word Story Maker and narrate with "I / we" all day!',
       },
       {
         id: 'm-30-cog-1',
@@ -84,15 +196,23 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'executive',
         statement: 'Follows two-step instructions ("Put the toy down and close the door") and knows at least one color.',
         source: 'CDC Learn the Signs (30m)',
-        practiceTip: 'Practice Tidy Basket & Berry Basket while gently giving playful two-step real-world directions.',
+        practiceTip: 'Play Two-Step Helper & Color Sorter, then practice 2-step tidying in the kitchen.',
+      },
+      {
+        id: 'm-30-sci-1',
+        subStage: '30 Months',
+        domain: 'science',
+        statement: 'Uses objects to pretend (feeding a block to a doll) and shows simple problem-solving (using a stool to reach).',
+        source: 'CDC Learn the Signs (30m)',
+        practiceTip: 'Explore Living Storybook Meadow & Cause-Effect challenges together.',
       },
       {
         id: 'm-30-life-1',
         subStage: '30 Months',
         domain: 'life',
-        statement: 'Follows simple clean-up routines, twists lids/knobs, and begins taking off loose clothes.',
+        statement: 'Follows simple clean-up routines, twists lids/knobs, and takes off loose clothes independently.',
         source: 'CDC (30m) & Montessori Practical Life',
-        practiceTip: 'After Veggie Wash on screen, let them rinse real apples or potatoes in a sink bowl!',
+        practiceTip: 'Play Veggie Wash & Tidy Basket, then rinse real dinner veggies together!',
       },
       {
         id: 'm-30-motor-1',
@@ -100,15 +220,15 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'motor',
         statement: 'Jumps off the ground with both feet and turns book pages one at a time.',
         source: 'CDC Learn the Signs (30m)',
-        practiceTip: 'Practice "Frog Jumps!" in Wiggle & Roar and let your child turn every real storybook page.',
+        practiceTip: 'Do "Frog Jumps!" in Wiggle & Roar and trace big paths in Finger-Trace Studio.',
       },
       {
-        id: 'm-30-math-1',
-        subStage: '24–36 Months',
-        domain: 'math',
-        statement: 'Intuitively compares "more/less", "big/small", matches identical shapes, and stacks 6+ blocks.',
-        source: 'Clements & Sarama Trajectories',
-        practiceTip: 'Use spatial & size words ("bigger", "inside", "on top") naturally all day—Uttal research shows it transfers to STEM!',
+        id: 'm-30-sel-1',
+        subStage: '30 Months',
+        domain: 'sel',
+        statement: 'Plays beside peers (and sometimes with them) and proudly shows skills saying "Look at me!"',
+        source: 'CDC (30m) & Parten Parallel Play',
+        practiceTip: 'Reflect genuine specific pride: "You washed every single carrot carefully!"',
       },
     ],
   },
@@ -123,9 +243,14 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
     developmentalSummary:
       'The age of "Why?", vivid pretend play, instant visual recognition of 1–3 items (perceptual subitizing), alternating AB patterns, and the first bursts of cognitive flexibility—switching sorting rules mid-game!',
     brainFocus:
-      'Back-and-forth conversations (2+ exchanges), perceptual subitizing (1–3), AB patterning, rule-switching flexibility, associative play, weather/safety judgment, and auditory-motor rhythm echoing.',
+      'Back-and-forth conversations (2+ exchanges), perceptual subitizing (1–3), AB patterning, rule-switching flexibility, associative play, weather/safety judgment, circle tracing, and auditory-motor rhythm echoing.',
     aapGuidance:
       'Keep media slow-paced, interactive, and within ~30–45 min/day max, paired with abundant unstructured pretend play, outdoor puddle-jumping, and shared dialogic reading.',
+    bedtimePrompts: [
+      'Ask a curious "Why?" question right back: "Why do you think the little fox chose apples today?"',
+      'Retell one moment from today in 2 back-and-forth exchanges before lights out.',
+      'Clap a cozy 3-beat lullaby rhythm softly on the blanket for your child to echo!',
+    ],
     pedagogySynthesis: [
       'CDC 3-Year Milestones',
       'Clements & Sarama Subitizing (1–3) & AB Patterns',
@@ -153,7 +278,7 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'math',
         statement: 'Perceptually subitizes 1–3 objects without counting and copies AB alternating patterns.',
         source: 'Clements & Sarama Trajectories',
-        practiceTip: 'Play Quick-Peek 1–3 Berries & AB Caterpillar Garden without pushing rote counting to 100.',
+        practiceTip: 'Play Quick-Peek 1–3 Berries & AB Caterpillar Garden without pushing rote counting.',
       },
       {
         id: 'm-3-exec-1',
@@ -169,7 +294,7 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'life',
         statement: 'Avoids hot dangers when warned, dresses in loose clothes, uses a fork, and matches clothes to weather.',
         source: 'CDC (3y) & OECD Early Agency',
-        practiceTip: 'Play Weather Wardrobe, then let your child pick their own jacket or boots by looking out the window.',
+        practiceTip: 'Play Weather Wardrobe, then let your child pick their jacket by peeking outside.',
       },
       {
         id: 'm-3-sel-1',
@@ -183,9 +308,9 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         id: 'm-3-motor-1',
         subStage: 'Age 3',
         domain: 'motor',
-        statement: 'Draws a circle, strings large beads, balances on one foot briefly, and crosses the midline.',
+        statement: 'Draws a circle when shown how, strings large beads, balances on one foot briefly, and crosses midline.',
         source: 'CDC (3y) & Pediatric OT',
-        practiceTip: 'Combine Wooden Drum Echo with Two-Step Animal Yoga for bilateral coordination.',
+        practiceTip: 'Trace circles in Finger-Trace Studio & play Two-Step Animal Yoga.',
       },
     ],
   },
@@ -203,6 +328,11 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
       'Phonological awareness (rhymes & initial sounds), perceptual subitizing to 4, AAB/ABC patterns, early perspective-taking, Simon Says inhibitory control, spatial tangram composition, and home safety.',
     aapGuidance:
       'Pair intentional interactive learning with rich real-world role play, table-setting responsibilities, block/tangram building, and room treasure maps.',
+    bedtimePrompts: [
+      'Pause halfway through tonight’s story and ask: "What do you predict will happen on the next page?"',
+      'Make up 3 silly rhymes for an object in the bedroom ("Pillow, willo, dillo!").',
+      'Ask: "What was one brave or helpful thing you tried today?"',
+    ],
     pedagogySynthesis: [
       'CDC 4-Year Milestones & ELOF Pre-K',
       'Science of Reading Phonological Awareness',
@@ -222,7 +352,7 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'language',
         statement: 'Speaks in 4+ word sentences, hears rhymes & beginning sounds, and predicts what happens next in stories.',
         source: 'CDC (4y) & Science of Reading',
-        practiceTip: 'Hop across Rhyme & First-Sound Pond and pause during bedtime stories to ask "What happens next?"',
+        practiceTip: 'Hop across Rhyme & First-Sound Pond and pause during stories to predict next events.',
       },
       {
         id: 'm-4-math-1',
@@ -275,11 +405,16 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
     heroImage: '/images/world-age5.jpg',
     accentColor: '#C7821B',
     developmentalSummary:
-      'Kindergarten readiness blooms across every thread: conceptual subitizing (seeing 3+2=5 instantly), blending CVC phonics words, telling multi-event stories, testing ramp friction physics, sorting Needs vs. Wants, and cooperating fairly by rules!',
+      'Kindergarten readiness blooms across every thread: conceptual subitizing (seeing 3+2=5 instantly), blending CVC phonics words, telling multi-event stories, testing real canvas ramp friction physics, sorting Needs vs. Wants, and cooperating fairly by rules!',
     brainFocus:
       'Conceptual part-whole number sense (5- and 10-frames), systematic CVC decoding & narrative order, cooperative turn-taking, working-memory sequences, mirror symmetry, and Needs vs. Wants.',
     aapGuidance:
       'Balance purposeful screen puzzles with cooperative board games, kitchen measuring, outdoor physical skipping/balance, and independent 5–10 minute craft focus.',
+    bedtimePrompts: [
+      'Invent a 3-part story together: Beginning ("Once a tiny frog…"), Middle ("Oh no!…"), and Ending!',
+      'Ask: "What happened YESTERDAY that was fun, and what are you excited for TOMORROW?" (time literacy).',
+      'Ask: "If we have 10 cozy stars and 4 hide behind a cloud, how many are still shining?"',
+    ],
     pedagogySynthesis: [
       'CDC 5-Year Milestones & Head Start ELOF',
       'Scarborough Reading Rope (Blending & Story Grammar)',
@@ -315,7 +450,7 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         domain: 'science',
         statement: 'Investigates how pushes, pulls, surface friction, and slopes change how objects move.',
         source: 'NGSS Kindergarten Physical Science',
-        practiceTip: 'Experiment with wood, grass, and ice slopes in Ramp & Friction Playground.',
+        practiceTip: 'Experiment with real physics slopes in Ramp & Friction Canvas Playground.',
       },
       {
         id: 'm-5-life-1',
@@ -357,6 +492,11 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
       'Reading inference, spatial arrays & 90° mental rotation, Spend-Save-Give financial habits, analog time telling, ecosystem interdependence, "Opposite Day" inhibition, and N/S/E/W map reading.',
     aapGuidance:
       'Prioritize hands-on maker projects, cooperative team play, real money/clock routines, and active screen tools that demand reasoning rather than passive tapping.',
+    bedtimePrompts: [
+      'Ask: "Did you run into any Size-1 glitches today? How did you handle it?"',
+      'Pick a spot in town and ask: "Which compass direction is the park from our front door?"',
+      'Discuss one saving goal: "What is something meaningful you’d love to save or give toward?"',
+    ],
     pedagogySynthesis: [
       'NGSS K–2 Ecosystems & Interdependence',
       'Clements & Sarama Spatial Structuring Arrays',
@@ -434,6 +574,11 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
       'Morphology & textual evidence, fractions & recipe scaling, controlled single-variable fair tests, opportunity cost & unit pricing, situational empathy & reframing, elapsed time, and dual-rule switching.',
     aapGuidance:
       'Foster agency (OECD Compass): let kids cook real recipes, track grocery prices, conduct backyard fair tests, and begin distinguishing sponsored ads from factual articles.',
+    bedtimePrompts: [
+      'Ask: "Was there a moment today when your inner critic got loud? What would a wise coach say instead?"',
+      'Kitchen math teaser: "If a muffin recipe takes 3/4 cup oats and we double it, how many cups do we need?"',
+      'Wonder aloud: "If we wanted to test which paper plane flies farthest fairly, what ONE thing should we change?"',
+    ],
     pedagogySynthesis: [
       'NGSS Grade 3–4 Fair-Test Variable Control',
       'Jump$tart Opportunity Cost & Unit Pricing',
@@ -442,7 +587,7 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
     ],
     whatHelpsExcel: [
       'Cook together! Scaling a pancake recipe teaches fractions, ratios, sequencing, and self-sufficiency in one joyful hour.',
-      'Challenge them to run "Fair Tests" where only ONE variable changes at a time (e.g., wing fold vs. paper weight).',
+      'Challenge them to run "Fair Tests" where only ONE variable changes at a time.',
       'Compare unit prices at the grocery store and discuss opportunity cost ("If we pick X, we skip Y").',
       'Practice reading subtle social cues and reframing frustrating inner thoughts into actionable next steps.',
     ],
@@ -510,7 +655,12 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
     brainFocus:
       'Epistemic vigilance & media literacy, ratios & empirical probability, systemic ecosystem modeling, multi-party mediation, dependency project planning, first-aid/budgeting autonomy, and scaled blueprint & route design.',
     aapGuidance:
-      'Shift from rules to collaborative digital citizenship: examine how algorithms, sources, and incentives work together, and co-plan real independent projects (cooking a full meal, managing a budget, civic volunteering).',
+      'Shift from rules to collaborative digital citizenship: examine how algorithms, sources, and incentives work together, and co-plan real independent projects.',
+    bedtimePrompts: [
+      'Share one headline or ad you both saw today and ask: "Who created it, and what evidence backs it up?"',
+      'Ask: "If you could design one improvement for our neighborhood park or school, what trade-offs would you balance?"',
+      'Review a real upcoming personal project and pick the single easiest first step for tomorrow.',
+    ],
     pedagogySynthesis: [
       'Epistemic Vigilance & Cognitive Reflection Research',
       'OECD Learning Compass 2030 Transformative Competencies',
@@ -571,6 +721,88 @@ export const AGE_GROUPS: AgeGroupProfile[] = [
         statement: 'Breaks long-term goals into sequenced steps, manages dependencies, and adapts plans when obstacles arise.',
         source: 'Harvard Pre-Teen EF & OECD Agency',
         practiceTip: 'Sequence tasks and handle curveballs in Project Architect.',
+      },
+    ],
+  },
+  {
+    id: 'age-13-14',
+    label: 'Ages 13–14',
+    shortLabel: '13–14 yrs',
+    stageTitle: 'Deep-Rooted Oak',
+    monthsOrGrades: 'Grades 7–8 (Early Adolescence)',
+    heroImage: '/images/world-age10-12.jpg',
+    accentColor: '#244A36',
+    developmentalSummary:
+      'Early adolescence sparks abstract hypothetical reasoning, identity, ethics, and true personal autonomy! Teens explore compound interest & financial independence, logical fallacy spotting, carbon/energy systems, digital boundaries & peer empathy, spaced-repetition study mastery, and civic spatial design.',
+    brainFocus:
+      'Rhetorical & logical fallacy detection, compound growth & expected value, clean energy/carbon grid modeling, peer boundary & digital empathy, spaced-repetition executive study systems, and real nutrition/investing literacy.',
+    aapGuidance:
+      'Co-design healthy digital norms rather than unilateral policing: discuss recommendation algorithms, sleep hygiene, and real-world community leadership.',
+    bedtimePrompts: [
+      'Debate a real-world dilemma kindly: "When should convenience win over sustainability—and who pays the hidden cost?"',
+      'Ask: "If you invested $50/month starting at 14 vs. 24, why does starting early make such an exponential difference?"',
+      'Check in authentically: "What gave you energy this week, and what quietly drained it?"',
+    ],
+    pedagogySynthesis: [
+      'Jump$tart Grade 8 Compounding & Risk Standards',
+      'Cognitive Science of Learning (Spaced Repetition & Retrieval)',
+      'Critical Reasoning & Logical Fallacy Literacy',
+      'CASEL Adolescent Identity, Boundaries & Ethics',
+    ],
+    whatHelpsExcel: [
+      'Model compound interest visually—seeing time beat raw deposit size transforms lifelong financial behavior.',
+      'Practice naming logical fallacies (strawman, ad hominem, cherry-picking) respectfully in real debates.',
+      'Teach evidence-based study habits (active recall + spaced repetition beat passive re-reading by 2×).',
+      'Hand over authentic adult-lite responsibilities: cooking full weekly meals, managing a debit/savings budget, and civic volunteering.',
+    ],
+    milestones: [
+      {
+        id: 'm-1314-lang-1',
+        subStage: 'Ages 13–14',
+        domain: 'language',
+        statement: 'Identifies logical fallacies (strawman, false dichotomy, cherry-picking) and evaluates primary vs. secondary sources.',
+        source: 'Critical Reasoning & Media Literacy',
+        practiceTip: 'Spot rhetorical tricks in Logical Fallacy & Argument Lab.',
+      },
+      {
+        id: 'm-1314-math-1',
+        subStage: 'Ages 13–14',
+        domain: 'math',
+        statement: 'Models exponential compound growth, expected value, and compares linear vs. compounding trajectories.',
+        source: 'Jump$tart Grade 8 & Quantitative Literacy',
+        practiceTip: 'Run 30-year scenarios in Compound Interest & Expected Value Lab.',
+      },
+      {
+        id: 'm-1314-sci-1',
+        subStage: 'Ages 13–14',
+        domain: 'science',
+        statement: 'Evaluates energy-grid reliability, carbon budgets, and multi-system sustainability trade-offs.',
+        source: 'NGSS Middle School Earth & Human Activity',
+        practiceTip: 'Balance storage, wind, solar, and demand in Clean Grid Systems Lab.',
+      },
+      {
+        id: 'm-1314-life-1',
+        subStage: 'Ages 13–14',
+        domain: 'life',
+        statement: 'Plans nutritious meals under a real budget, understands gross vs. net pay/taxes, and evaluates contracts/risk.',
+        source: 'Jump$tart Financial & Adolescent Independence',
+        practiceTip: 'Manage real paycheck & nutrition trade-offs in Teen Life Budget Studio.',
+      },
+      {
+        id: 'm-1314-sel-1',
+        subStage: 'Ages 13–14',
+        domain: 'sel',
+        statement: 'Sets respectful digital & peer boundaries while navigating complex group loyalty vs. integrity dilemmas.',
+        source: 'CASEL Early Adolescence',
+        practiceTip: 'Navigate authentic teen scenarios in Integrity & Boundaries Compass.',
+      },
+      {
+        id: 'm-1314-exec-1',
+        subStage: 'Ages 13–14',
+        domain: 'executive',
+        statement: 'Uses active recall, spaced repetition, and time-blocking to master multi-week projects independently.',
+        source: 'Cognitive Psychology & Harvard Adolescent EF',
+        practiceTip: 'Optimize a study sprint in Deep-Work & Spaced-Recall Architect.',
       },
     ],
   },
