@@ -41,3 +41,12 @@ Build production offline bundle:
 ```bash
 npm run build
 ```
+
+## Deploy to Firebase (Free Spark Plan)
+See **[docs/FIREBASE_DEPLOY.md](docs/FIREBASE_DEPLOY.md)** for full setup of Firebase Hosting (`piptooak.web.app`), optional Parent Auth & Firestore cross-device sync, privacy rules (`firestore.rules`), and automatic GitHub Actions deploys (`.github/workflows/firebase-hosting.yml`).
+
+Quick manual deploy:
+```bash
+npx firebase-tools login
+npm run deploy:firebase
+```

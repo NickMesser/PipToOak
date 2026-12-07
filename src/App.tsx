@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Volume2,
   VolumeX,
@@ -18,6 +18,7 @@ import {
   Printer,
   Users,
   SlidersHorizontal,
+  Cloud,
 } from 'lucide-react';
 import { AGE_GROUPS, AGE_MAP } from './data/ages';
 import { DOMAINS, DOMAIN_MAP } from './data/domains';
@@ -40,6 +41,13 @@ import {
   setWaitSeconds,
 } from './utils/sound';
 import { formatAgeLabel, loadFamilyState, saveFamilyState } from './utils/storage';
+import {
+  CloudUser,
+  loadCloudFamilyState,
+  saveCloudFamilyState,
+  subscribeAuth,
+  subscribeCloudFamilyState,
+} from './utils/firebase';
 import { GameStageModal } from './components/games/GameStageModal';
 import { MilestoneChecklist } from './components/parent/MilestoneChecklist';
 import { OffScreenQuestsView } from './components/parent/OffScreenQuestsView';
@@ -64,12 +72,88 @@ export function App() {
   const [sessionSeconds, setSessionSeconds] = useState(0);
   const [showWindDown, setShowWindDown] = useState(false);
 
-  // Sync persistence & audio/bilingual settings
+  // Optional Firebase Cloud Sync state (no-op unless VITE_FIREBASE_* keys are set)
+  const [cloudUser, setCloudUser] = useState<CloudUser | null>(null);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const clientIdRef = useRef(`client-${Math.random().toString(36).slice(2, 10)}`);
+  const applyingRemoteRef = useRef(false);
+  const saveTimerRef = useRef<number | null>(null);
+
+  // Subscribe to Firebase Parent Auth
+  useEffect(() => {
+    return subscribeAuth((u) => {
+      setCloudUser(u);
+      if (!u) setCloudSyncStatus('idle');
+    });
+  }, []);
+
+  // Load initial cloud family state & subscribe to real-time updates from partner/tablet
+  useEffect(() => {
+    if (!cloudUser) return;
+    let active = true;
+    setCloudSyncStatus('syncing');
+
+    loadCloudFamilyState(cloudUser.uid)
+      .then((remote) => {
+        if (!active) return;
+        if (remote) {
+          applyingRemoteRef.current = true;
+          setFamily(remote);
+          setTimeout(() => {
+            applyingRemoteRef.current = false;
+          }, 50);
+          setCloudSyncStatus('synced');
+        } else {
+          // First sign-in: upload current local family state to establish cloud vault
+          saveCloudFamilyState(cloudUser.uid, family, clientIdRef.current)
+            .then(() => active && setCloudSyncStatus('synced'))
+            .catch(() => active && setCloudSyncStatus('error'));
+        }
+      })
+      .catch(() => active && setCloudSyncStatus('error'));
+
+    const unsub = subscribeCloudFamilyState(cloudUser.uid, clientIdRef.current, (remote) => {
+      applyingRemoteRef.current = true;
+      setFamily(remote);
+      setTimeout(() => {
+        applyingRemoteRef.current = false;
+      }, 50);
+      setCloudSyncStatus('synced');
+    });
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [cloudUser?.uid]);
+
+  // Sync persistence locally + debounced cloud save (1.5s) when signed in
   useEffect(() => {
     saveFamilyState(family);
     setBilingualLang(family.a11y.bilingualLang);
     setWaitSeconds(family.a11y.waitSeconds);
-  }, [family]);
+
+    if (cloudUser && !applyingRemoteRef.current) {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      setCloudSyncStatus('syncing');
+      saveTimerRef.current = window.setTimeout(() => {
+        saveCloudFamilyState(cloudUser.uid, family, clientIdRef.current)
+          .then(() => setCloudSyncStatus('synced'))
+          .catch(() => setCloudSyncStatus('error'));
+      }, 1400);
+    }
+    return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    };
+  }, [family, cloudUser]);
+
+  const handleForceCloudSync = () => {
+    if (!cloudUser) return;
+    setCloudSyncStatus('syncing');
+    saveCloudFamilyState(cloudUser.uid, family, clientIdRef.current)
+      .then(() => setCloudSyncStatus('synced'))
+      .catch(() => setCloudSyncStatus('error'));
+  };
 
   // Gentle AAP Session Wind-Down Awareness Timer
   useEffect(() => {
@@ -254,6 +338,15 @@ export function App() {
                     <span className="hidden opacity-75 sm:inline">• {formatAgeLabel(activeChild.birthdate)}</span>
                   )}
                 </button>
+                {cloudUser && (
+                  <span
+                    title={`Synced via Firebase (${cloudUser.email})`}
+                    className="hidden items-center gap-1 rounded-full bg-[#ECF5F9] px-2 py-0.5 text-[10px] font-extrabold text-[#3B82A6] md:inline-flex"
+                  >
+                    <Cloud className="h-3 w-3" />
+                    {cloudSyncStatus === 'syncing' ? 'Syncing…' : 'Synced'}
+                  </span>
+                )}
               </div>
               <p className="text-xs font-bold text-[#5C7365]">
                 Ages 1 → 14 whole-child play, real-life skills &amp; offline PWA atlas
@@ -718,6 +811,9 @@ export function App() {
             family={family}
             activeChild={activeChild}
             currentAge={currentAge}
+            cloudUser={cloudUser}
+            cloudSyncStatus={cloudSyncStatus}
+            onForceCloudSync={handleForceCloudSync}
             onSelectChild={(id) => setFamily((f) => ({ ...f, activeChildId: id }))}
             onAddChild={handleAddChild}
             onUpdateChild={updateChild}

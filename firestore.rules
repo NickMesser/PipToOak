@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// PipToOak Privacy-First (COPPA-Safe) Firestore Rules
+// Each authenticated parent account can ONLY read and write their own private family document.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /families/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny all other collections by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -4,3 +4,7 @@ dist
 *.log
 .env
 .env.local
+.firebase
+firebase-debug.log
+firestore-debug.log
+

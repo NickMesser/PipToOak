@@ -10,6 +10,10 @@ import {
   Check,
   ShieldCheck,
   Calendar,
+  Cloud,
+  CloudOff,
+  LogOut,
+  LogIn,
 } from 'lucide-react';
 import { AgeGroupProfile, ChildProfile, DomainId, FamilyAppState, JournalEntry } from '../../types';
 import { DOMAINS, DOMAIN_MAP } from '../../data/domains';
@@ -17,11 +21,22 @@ import { AGE_GROUPS } from '../../data/ages';
 import { OFF_SCREEN_QUESTS } from '../../data/quests';
 import { computeAgeMonths, createDefaultChild, formatAgeLabel, mapMonthsToAgeStage } from '../../utils/storage';
 import { playCelebration, playTapPop } from '../../utils/sound';
+import {
+  CloudUser,
+  isFirebaseConfigured,
+  signInWithEmail,
+  signInWithGoogle,
+  signOutParent,
+  signUpWithEmail,
+} from '../../utils/firebase';
 
 interface Props {
   family: FamilyAppState;
   activeChild: ChildProfile;
   currentAge: AgeGroupProfile;
+  cloudUser: CloudUser | null;
+  cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
+  onForceCloudSync: () => void;
   onSelectChild: (id: string) => void;
   onAddChild: (child: ChildProfile) => void;
   onUpdateChild: (id: string, patch: Partial<ChildProfile>) => void;
@@ -35,6 +50,9 @@ export const FamilyHubView: React.FC<Props> = ({
   family,
   activeChild,
   currentAge,
+  cloudUser,
+  cloudSyncStatus,
+  onForceCloudSync,
   onSelectChild,
   onAddChild,
   onUpdateChild,
@@ -51,8 +69,53 @@ export const FamilyHubView: React.FC<Props> = ({
   const [jNote, setJNote] = useState('');
   const [jDomain, setJDomain] = useState<DomainId>('language');
 
+  // Firebase Parent Cloud Auth form
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPass, setAuthPass] = useState('');
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authError, setAuthError] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+
   const [copiedCoop, setCopiedCoop] = useState(false);
   const [importStatus, setImportStatus] = useState('');
+
+  const firebaseReady = isFirebaseConfigured();
+
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    setAuthBusy(true);
+    try {
+      await signInWithGoogle();
+      playCelebration();
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Google sign-in failed.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authEmail.trim() || authPass.length < 6) {
+      setAuthError('Please enter a valid email and a password of at least 6 characters.');
+      return;
+    }
+    setAuthError('');
+    setAuthBusy(true);
+    try {
+      if (authMode === 'signup') {
+        await signUpWithEmail(authEmail.trim(), authPass);
+      } else {
+        await signInWithEmail(authEmail.trim(), authPass);
+      }
+      setAuthPass('');
+      playCelebration();
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const handleCreateChild = (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,6 +209,117 @@ export const FamilyHubView: React.FC<Props> = ({
 
   return (
     <div className="space-y-6">
+      {/* Optional Firebase Parent Cloud Sync Card */}
+      <div className="story-card rounded-[28px] bg-gradient-to-r from-[#ECF5F9] via-[#FFFDF8] to-[#EBF5EE] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="flex items-center gap-2 font-display text-2xl font-bold text-[#1F3528]">
+              {cloudUser ? <Cloud className="h-6 w-6 text-[#2F6F4E]" /> : <CloudOff className="h-6 w-6 text-[#3B82A6]" />}
+              Parent Cloud Sync (Firebase)
+            </h3>
+            <p className="mt-1 text-xs font-semibold text-[#4D6656]">
+              Optional! Keep everything 100% local on this device, OR sign in as a parent to sync milestones, Living Oak &amp; Firsts Journal automatically across phone, partner’s phone, and tablet.
+            </p>
+          </div>
+
+          {cloudUser && (
+            <span className="rounded-full bg-[#EBF5EE] px-3 py-1 text-xs font-extrabold text-[#2F6F4E]">
+              {cloudSyncStatus === 'syncing'
+                ? '☁️ Syncing…'
+                : cloudSyncStatus === 'error'
+                  ? '⚠️ Offline (saved locally)'
+                  : '☁️ Synced across devices'}
+            </span>
+          )}
+        </div>
+
+        {!firebaseReady ? (
+          <div className="mt-4 rounded-2xl border border-[#BDDCEB] bg-white/90 p-4 text-xs font-semibold text-[#3D5647]">
+            <strong>Local-Only Mode Active:</strong> PipToOak works completely offline with zero account required. To enable cross-device Firebase Auth &amp; Firestore sync, add your 6 Firebase Web App keys to <code>.env.local</code> (or GitHub Actions secrets) following <code>docs/FIREBASE_DEPLOY.md</code>.
+          </div>
+        ) : cloudUser ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B9DCC4] bg-white p-4">
+            <div>
+              <p className="font-display text-base font-bold text-[#1F3528]">
+                Signed in as {cloudUser.displayName || cloudUser.email}
+              </p>
+              <p className="text-xs font-semibold text-[#526B5C]">
+                Private family vault locked strictly to your parent account (<code>firestore.rules</code>).
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onForceCloudSync}
+                className="tactile-btn rounded-xl bg-[#2F6F4E] px-4 py-2 text-xs font-bold text-white"
+              >
+                Sync Now
+              </button>
+              <button
+                type="button"
+                onClick={() => signOutParent()}
+                className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-[#E4D9C0] bg-[#FDF9F0] px-4 py-2 text-xs font-bold text-[#1F3528]"
+              >
+                <LogOut className="h-3.5 w-3.5" /> Sign Out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12">
+            <div className="flex flex-col justify-center rounded-2xl border border-[#E4D9C0] bg-white p-4 md:col-span-5">
+              <p className="text-xs font-bold text-[#4D6656]">Fastest 1-Click Parent Sign-In:</p>
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={handleGoogleSignIn}
+                className="tactile-btn mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1F3528] py-3 font-display text-sm font-bold text-white disabled:opacity-60"
+              >
+                <LogIn className="h-4 w-4" /> Continue with Google
+              </button>
+            </div>
+
+            <form onSubmit={handleEmailAuth} className="space-y-2 rounded-2xl border border-[#E4D9C0] bg-white p-4 md:col-span-7">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase text-[#3B82A6]">
+                  {authMode === 'signin' ? 'Or Sign In with Email' : 'Create Parent Account'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode((m) => (m === 'signin' ? 'signup' : 'signin'))}
+                  className="text-xs font-bold text-[#2F6F4E] underline"
+                >
+                  {authMode === 'signin' ? 'Need an account? Sign up' : 'Already have one? Sign in'}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  type="email"
+                  placeholder="Parent email"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  className="rounded-xl border border-[#E4D9C0] bg-[#FDF9F0] px-3 py-2 text-xs font-bold outline-none focus:border-[#2F6F4E]"
+                />
+                <input
+                  type="password"
+                  placeholder="Password (6+ chars)"
+                  value={authPass}
+                  onChange={(e) => setAuthPass(e.target.value)}
+                  className="rounded-xl border border-[#E4D9C0] bg-[#FDF9F0] px-3 py-2 text-xs font-bold outline-none focus:border-[#2F6F4E]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={authBusy}
+                className="tactile-btn rounded-xl bg-[#3B82A6] px-4 py-2 text-xs font-bold text-white disabled:opacity-60"
+              >
+                {authMode === 'signin' ? 'Sign In & Sync' : 'Create Parent Account'}
+              </button>
+              {authError && <p className="text-xs font-bold text-[#D96B43]">{authError}</p>}
+            </form>
+          </div>
+        )}
+      </div>
+
       {/* Multi-Child Profile Manager */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="story-card rounded-[28px] p-6 lg:col-span-7">
